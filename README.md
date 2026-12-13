@@ -1,8 +1,18 @@
-# Turna 0.4.0.dev2 · Bilge ile Türkçe araç çağrıları
+# Turna 0.4.0.dev3 · Bilge ile Türkçe araç çağrıları
 
 [Bilge ile geliştirilmiştir](https://bilge.gov.tr/license) · [Kaynak kodu](https://github.com/emrekayik/turna-router) · [Model kartı](https://huggingface.co/emrekayik/turna-router)
 
 Turna, Türkçe bir komuttan tek bir JSON çağrısı önerir. Yerleşik araçlar için [Bilge-embedding-1B](https://huggingface.co/BILGEM-AI/Bilge-embedding-1B) bir kez çalışır. İki küçük doğrusal sınıflandırıcı aynı gizli durumları paylaşır. Başka dil modeli veya uzak çıkarım servisi kullanılmaz.
+
+## Sürümler
+
+[0.4.0.dev2 ön sürümü](https://pypi.org/project/turna-router/0.4.0.dev2/) üç platformda yayımlandı. Şu komutla kurulabilir.
+
+```sh
+python -m pip install 'turna-router[server]==0.4.0.dev2'
+```
+
+Bu klasör 0.4.0.dev3 geliştirme sürümüdür. Şema katmanı 1.520 alan–komut çiftiyle yeniden eğitildi. [Eğitim verileri ve karşılaştırma](TRAINING.md) ayrı testin sonuçlarını ve sınırlamalarını açıklar.
 
 ## Yerel deneme ekranı ve HTTP API
 
@@ -57,7 +67,7 @@ MCP istemcinize aşağıdaki stdio ayarını ekleyin. Gerekirse `turna` yerine k
 
 ## Geliştirme sürümünü dene
 
-Kararlı sürüm [0.3.0](https://pypi.org/project/turna-router/0.3.0/). Bu dizindeki 0.4.0.dev2 yeni bir deneysel katman içerir. Kaynak dizininde `python -m pip install .` ile kurun. Yerel ağırlıklar için TURNA_MODEL değişkenini ayarlayın. Temel model ayrı indirilir.
+Kararlı sürüm [0.3.0](https://pypi.org/project/turna-router/0.3.0/). Bu dizindeki 0.4.0.dev3 yeni bir deneysel katman içerir. Kaynak dizininde `python -m pip install .` ile kurun. Yerel ağırlıklar için TURNA_MODEL değişkenini ayarlayın. Temel model ayrı indirilir.
 
 ```python
 from typing import Annotated
@@ -89,7 +99,7 @@ python demo_aliases.py
 python schema_eval.py schema-eval.pt
 ```
 
-Eğitim için `python train_schema.py schema-train.pt` çalıştırın. 224 sentetik alan-komut çifti kullanılır. Önbellek yolu ile değerlendirme yolu farklı olmalıdır. Bu komut schema.safetensors dosyasının üzerine yazar.
+Eğitim için `python train_schema.py schema-train.pt` çalıştırın. dev1 için 224, bu sürümde 1.520 sentetik alan-komut çifti kullanılır. Önbellek yolu ile değerlendirme yolu farklı olmalıdır. Bu komut schema.safetensors dosyasının üzerine yazar.
 
 | Deneme | Sonuç | Yorum |
 |---|---:|---|

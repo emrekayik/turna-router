@@ -10,7 +10,7 @@ class Probe:
         from . import ROOT
         self.layer = load_file(str(ROOT/"schema.safetensors"))
 
-    def decode(self, query, label, encoded):
+    def decode(self, query, label, encoded, *, raw=False):
         from . import features
         import torch
         states, offsets = encoded
@@ -26,6 +26,11 @@ class Probe:
                 spans[-1][1] = b
             else:
                 spans.append([a,b])
+        if raw:
+            if len(spans)!=1:
+                return None
+            a,b=spans[0]
+            return query[a:b].strip(' “”,.;:"') or None
         import re
         # Keep explicitly delimited values intact even when subword tags disagree.
         mentions = list(re.finditer(r"(?<!\w)"+re.escape(label)+r"(?!\w)",query,re.I))
@@ -43,15 +48,24 @@ class Probe:
                 bound.append(value[1].strip())
         if bound:
             return bound[0] if len(bound)==1 else None
-        if len(mentions)>1:
+        # The classifier can copy a neighbouring field when its own field is
+        # absent. Unit and Turkish modifier rules already run in read_fields.
+        if len(mentions)!=1:
             return None
         if len(spans)!=1:
             return None
         start,end = spans[0]
+        # A value following a different clause or label cannot fill this one.
+        gap=query[mentions[0].end():start]
+        if re.search(r"[,;:＝=]|\bve\b",gap):
+            return None
         for match in re.finditer(r"(?<!\w)-?\d+(?:[.,]\d+)?(?!\w)",query):
             if match.start()<=start<end<=match.end():
                 return match.group()
-        if (start and query[start-1].isalnum()) or (end<len(query) and query[end].isalnum()):
+        # Token offsets may include the whitespace before the first subword.
+        # Reject cuts inside words, not a separator following the field label.
+        if (start and query[start].isalnum() and query[start-1].isalnum()) or (
+                end<len(query) and query[end-1].isalnum() and query[end].isalnum()):
             return None
         return query[start:end].strip(' “”,.;:"') or None
 

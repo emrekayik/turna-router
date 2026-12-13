@@ -1,3 +1,4 @@
-include demo_aliases.py test_extensions.py demo_schema.py train_schema.py schema_eval.py check_transfer.py turna_tr.py train.py extract.py dataset.py test_turna.py test_sdk.py demo.py turna_sdk.py check.py *.jsonl
+include test_training.py schema_compare.py schema_data.py field_holdout.py demo_aliases.py test_extensions.py demo_schema.py train_schema.py schema_eval.py check_transfer.py turna_tr.py train.py extract.py dataset.py test_turna.py test_sdk.py demo.py turna_sdk.py check.py *.jsonl
 include benchmark.py verify_clients.py test_server.py turna_server.py
 recursive-include bench *.py *.json *.jsonl *.md
+include TRAINING.md
