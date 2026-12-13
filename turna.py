@@ -9,6 +9,8 @@ from statistics import mean, median
 
 from jsonschema import Draft202012Validator as Schema
 
+from turna_sdk import Agent, infer
+
 MODEL = "BILGEM-AI/Bilge-embedding-1B"
 
 
@@ -67,6 +69,7 @@ class Router:
             self.tools[name] = t
             self.validators[name] = Schema(spec)
         self.k = k
+        self.adaptive = threshold is None and not self.builtin
         self.threshold = threshold if threshold is not None else (0.35 if self.builtin else 0.46)
         if self.builtin:
             from turna_slots import Encoder, Heads
@@ -76,7 +79,7 @@ class Router:
             docs = [f"{t['description']} {n} {' '.join(t['parameters']['properties'])}" for n,t in self.tools.items()]
             self.encoder = Bilge(docs)
 
-    def route(self, query):
+    def route(self, query, *, today=None):
         q = query.strip()
         out = dict(backend="bilge", status="no_call", candidates=[])
         if not q or re.search(r"\b(?:kurma|gönderme|yazma|hesaplama|vazgeçtim|istemiyorum)\b", q, re.I):
@@ -96,11 +99,18 @@ class Router:
                 return out
         else:
             scores = self.encoder.scores(q.split("::",1)[0].strip())
-        ranked = sorted(zip(self.tools, scores), key=lambda x: -x[1])[:self.k]
-        out["candidates"] = [dict(name=n, score=round(s, 4)) for n,s in ranked]
+        ranked = sorted(zip(self.tools, scores), key=lambda x: -x[1])
+        out["candidates"] = [dict(name=n, score=round(s, 4)) for n,s in ranked[:self.k]]
         name, score = ranked[0]
+        parsed = None
         if score < self.threshold:
-            return out
+            # A well-separated match with two grounded fields can support a weaker score.
+            if not self.adaptive or score < 0.40 or "::" in q or (len(ranked)>1 and score-ranked[1][1] < 0.10):
+                return out
+            spec = self.tools[name]["parameters"]
+            parsed = infer(q, spec, today)
+            if len(parsed) < 2 or not self.validators[name].is_valid(parsed):
+                return out
         out["status"] = "clarify"
         if len(ranked)>1 and score-ranked[1][1] < 0.015:
             return dict(out, reason="Araç seçimi belirsiz")
@@ -108,15 +118,19 @@ class Router:
             return dict(out, reason="Tek işlem belirtin")
         if self.builtin:
             args = arguments(q,tags,self.tools[name]["parameters"]["properties"])
-        else:
+        elif "::" in q:
             try:
                 args = json.loads(q.split("::",1)[1])
-            except (IndexError, ValueError):
-                return dict(out, reason="Özel araç için :: JSON gerekli")
+            except ValueError:
+                return dict(out, tool=name, reason="Geçersiz JSON")
+        else:
+            out["extractor"] = "turkish-patterns"
+            args = parsed or infer(q, self.tools[name]["parameters"], today)
         schema = self.tools[name]["parameters"]
         if not isinstance(args,dict) or set(args)-set(schema["properties"]) or not self.validators[name].is_valid(args):
             return dict(out, reason="Eksik veya geçersiz parametre", tool=name,
-                        required=schema.get("required", []))
+                        required=schema.get("required", []),
+                        missing=[k for k in schema.get("required", []) if not isinstance(args,dict) or k not in args])
         return dict(out, status="call", call=dict(name=name, arguments=args))
 
 

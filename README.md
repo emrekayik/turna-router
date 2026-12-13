@@ -1,15 +1,39 @@
-# Turna 0.2 · Bilge ile Türkçe araç çağrıları
+# Turna 0.3 · Bilge ile Türkçe araç çağrıları
 
 [Bilge ile geliştirilmiştir](https://bilge.gov.tr/license) · [Kaynak kodu](https://github.com/emrekayik/turna-router) · [Model kartı](https://huggingface.co/emrekayik/turna-router)
 
 Turna, Türkçe bir komuttan tek bir JSON çağrısı önerir. Yerleşik araçlar için [Bilge-embedding-1B](https://huggingface.co/BILGEM-AI/Bilge-embedding-1B) bir kez çalışır. İki küçük doğrusal sınıflandırıcı aynı gizli durumları paylaşır. Başka dil modeli veya uzak çıkarım servisi kullanılmaz.
+
+## Kendi aracını kaydet
+
+Agent için [turna-router 0.3.0](https://pypi.org/project/turna-router/0.3.0/) veya üzerini kurun.
+
+```python
+from turna import Agent
+
+agent = Agent()
+
+@agent.tool
+def search_flights(origin: str, destination: str, date: str):
+    """İki şehir arasında uçak bileti ve uçuş ara."""
+
+result = agent.predict("Yarın İstanbul'dan Ankara'ya uçak bileti bul")
+print(result)
+```
+
+`agent.predict()` fonksiyonu çalıştırmaz. `result["status"]` değeri `call` olduğunda ad ve parametreler `result["call"]` içinde bulunur. `clarify` yanıtındaki `missing` eksik zorunlu alanları gösterir. `agent.schemas()` kayıtlı JSON şemalarını döndürür. Örnekleri çalıştırmak için `python demo.py` kullanın.
+
+- Açıklama için docstring veya `@agent.tool(description="...")` kullanın. Parametre tipleri str, int, float, bool, list[T], Literal ve birleşim tiplerini destekler. Varsayılanı bulunan parametreleri atlayabilirsiniz. Tip bilgileri Python tarafından çözümlendiği için yalnızca güvendiğiniz fonksiyonları kaydedin.
+- Araç seçimi Bilge ile yapılır. Özel araçların parametre çıkarımı Türkçe kalıplara ve alan adlarına dayanır. Örnek alanlar origin, destination, date, city, days, recipient, message, time ve count. Bugün, yarın ve öbür gün Türkiye saatine göre çözümlenir. Testlerde `today=` ile bir datetime.date nesnesi verilebilir.
+- Özel araçlar için varsayılan eşik 0,46. En az iki alan çıkarılıp şema doğrulanırsa ve rakiple fark en az 0,10 ise eşik 0,40 olur. `Agent(threshold=0.5)` bu esnekliği kapatır. Bu değerler küçük geliştirme örnekleri üzerinde ayarlandı.
+- Tüm şemalar için `istek :: {"alan":"değer"}` biçimi de desteklenir. Serbest metinden yeni alanları öğrenme ve çoklu çağrı henüz desteklenmiyor.
 
 ## Hızlı başlangıç
 
 Python 3.11–3.13 kullanın. [Bilge model sayfasında](https://huggingface.co/BILGEM-AI/Bilge-embedding-1B) erişim koşullarını kabul edin. İlk kullanımda Hugging Face üzerinden temel model indirilir. Turna yalnızca kendi sınıflandırma katmanlarını içerir. Bu bağımsız proje TÜBİTAK tarafından onaylanmış resmî bir ürün değildir.
 
 ```sh
-python -m pip install turna-router
+python -m pip install turna-router==0.3.0
 hf auth login
 turna "Konya'da yarın hava nasıl?"
 turna --stats "10 20 30 ortalamasını bul"
@@ -53,7 +77,7 @@ Eğitilmiş katmanlar `turna_slots/heads.safetensors` içinde gelir. Yeniden eğ
 - İkinci katman her token için şehir, saat, etiket, alıcı, mesaj, aritmetik ifade, sayı listesi veya alan dışı sınıfını tahmin eder. Parametreler orijinal metindeki karakter konumlarından çıkarılır. Tırnaklar, Türkçe ekler, olumsuzluk ve sayı biçimleri için yardımcı kurallar uygulanır. JSON Schema son kontrolü yapar.
 - 252 sentetik eğitim komutu ve 1.841 token ile toplam 30.735 parametre eğitildi. Eğitim verisi dataset.py içinde yeniden üretilebilir.
 - Yerleşik araçlar get_weather, set_alarm, send_message, calculate, mean ve median. Tek istek en fazla 256 token olabilir. İstatistik araçlarında boşlukla ayrılmış tam sayılar kullanın.
-- Özel araçlar için `--tools katalog.json` ile function şemaları dizisi verilebilir. Bilge açıklamaları ve komutu karşılaştırır. Yeni alanlar için otomatik çıkarım henüz yoktur. Parametreler `hava :: {"city":"Van"}` biçiminde sağlanır. Yerleşik araç puanları softmax, özel araç puanları kosinüs benzerliğidir. Puanlar kalibre edilmemiştir.
+- Özel araçlar için `--tools katalog.json` ile function şemaları dizisi verilebilir. Bilge açıklamaları ve komutu karşılaştırır. Kalıpların kapsamadığı alanlarda parametreler `hava :: {"city":"Van"}` biçiminde sağlanır. Yerleşik araç puanları softmax, özel araç puanları kosinüs benzerliğidir. Puanlar kalibre edilmemiştir.
 
 ## Ölçüm · 13 Aralık 2026
 

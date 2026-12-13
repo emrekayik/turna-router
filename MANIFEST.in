@@ -1,1 +1,1 @@
-include train.py extract.py dataset.py test_turna.py check.py *.jsonl
+include train.py extract.py dataset.py test_turna.py test_sdk.py demo.py turna_sdk.py check.py *.jsonl
