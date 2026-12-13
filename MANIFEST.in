@@ -2,3 +2,8 @@ include test_training.py schema_compare.py schema_data.py field_holdout.py demo_
 include benchmark.py verify_clients.py test_server.py turna_server.py
 recursive-include bench *.py *.json *.jsonl *.md
 include TRAINING.md
+include corpus10k.py turna_plan.py test_plan.py
+include calibrate.py test_calibration.py turna_slots/calibration.json
+include field_challenge.py
+include demo_plan.py
+include select_schema.py

@@ -49,13 +49,26 @@ class Heads:
     def __init__(self, path=ROOT/"heads.safetensors"):
         from safetensors.torch import load_file
         self.params = load_file(str(path))
+        self.path = Path(path)
+
+    def calibration_temperature(self):
+        import json
+        from hashlib import sha256
+        report = json.loads((ROOT/"calibration.json").read_text())
+        if report["revision"] != REV or sha256(self.path.read_bytes()).hexdigest() != report["heads_sha256"]:
+            raise ValueError("Kalibrasyon bu modelle uyumlu değil")
+        return report["temperature"]
+
+    def intent_logits(self, vectors):
+        return torch.nn.functional.linear(features(vectors.mean(0)), self.params["intent.weight"],
+                                          self.params["intent.bias"])
 
     def predict(self, encoded):
         vectors, offsets = encoded
         def logits(key,x):
             return torch.nn.functional.linear(features(x), self.params[key+".weight"],
                                                self.params[key+".bias"])
-        intent = logits("intent", vectors.mean(0)).softmax(-1).tolist()
+        intent = self.intent_logits(vectors).softmax(-1).tolist()
         tags = logits("slot", vectors).argmax(-1).tolist()
         return dict(zip(INTENTS,intent)), [(SLOTS[t],a,b) for t,(a,b) in zip(tags,offsets)]
 

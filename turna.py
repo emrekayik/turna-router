@@ -48,7 +48,10 @@ class Bilge:
         from turna_slots import Encoder
         from turna_slots.schema import Probe, read_fields
         if not hasattr(self,"probe"):
-            self.probe = Probe()
+            variant = os.getenv("TURNA_SCHEMA", "default")
+            if variant not in ("default", "10k"):
+                raise ValueError("TURNA_SCHEMA default veya 10k olmalı")
+            self.probe = Probe(variant)
             self.tokens = Encoder(shared=self.model)
         return read_fields(self.tokens,self.probe,query,properties)
 
@@ -58,8 +61,10 @@ class Bilge:
 
 
 class Router:
-    def __init__(self, tools=None, k=3, threshold=None, *, shared=None):
+    def __init__(self, tools=None, k=3, threshold=None, *, shared=None, calibrate=False):
         self.builtin = tools is None
+        if calibrate and not self.builtin:
+            raise ValueError("Kalibrasyon yalnızca yerleşik araçlarla kullanılabilir")
         catalog = TOOLS if tools is None else tools
         self.tools = {}
         self.validators = {}
@@ -82,6 +87,7 @@ class Router:
         if self.builtin:
             from turna_slots import Encoder, Heads
             self.heads = Heads()
+            self.temperature = self.heads.calibration_temperature() if calibrate else None
             self.encoder = Encoder(shared=shared)
         else:
             docs = [f"{t['description']} {n} {' '.join(t['parameters']['properties'])}" for n,t in self.tools.items()]
@@ -102,6 +108,10 @@ class Router:
             if not len(encoded[0]):
                 return out
             probs, tags = self.heads.predict(encoded)
+            if self.temperature is not None:
+                scaled = {name: p ** (1 / self.temperature) for name, p in probs.items()}
+                best = max(scaled, key=scaled.get)
+                out["intent"] = dict(name=best, confidence=round(scaled[best] / sum(scaled.values()), 6))
             scores = [probs[n] for n in self.tools]
             if probs["no_call"] >= max(scores):
                 return out

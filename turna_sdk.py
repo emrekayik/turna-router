@@ -103,6 +103,18 @@ class Agent:
                                        parameters=schema)
         return agent
 
+    def plan(self, query=None, *, step="first", today=None):
+        """Optionally seed a typed plan with a complete Bilge prediction."""
+        from turna_plan import ToolPlan
+        plan = ToolPlan(self._catalog)
+        if query is not None:
+            prediction = self.predict(query, today=today)
+            if prediction["status"] != "call":
+                raise ValueError("İlk adım için doğrulanmış bir çağrı gerekli")
+            call = prediction["call"]
+            plan.add(step, call["name"], call["arguments"])
+        return plan
+
     def predict_many(self, queries, *, today=None):
         """Independent proposals in order, without triggering side effects."""
         from turna_tr import split_commands

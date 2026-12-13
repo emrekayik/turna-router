@@ -1,4 +1,4 @@
-# Turna 0.4.0.dev3 · Bilge ile Türkçe araç çağrıları
+# Turna 0.4.0.dev4 · Bilge ile Türkçe araç çağrıları
 
 [Bilge ile geliştirilmiştir](https://bilge.gov.tr/license) · [Kaynak kodu](https://github.com/emrekayik/turna-router) · [Model kartı](https://huggingface.co/emrekayik/turna-router)
 
@@ -12,7 +12,9 @@ Turna, Türkçe bir komuttan tek bir JSON çağrısı önerir. Yerleşik araçla
 python -m pip install 'turna-router[server]==0.4.0.dev2'
 ```
 
-Bu klasör 0.4.0.dev3 geliştirme sürümüdür. Şema katmanı 1.520 alan–komut çiftiyle yeniden eğitildi. [Eğitim verileri ve karşılaştırma](TRAINING.md) ayrı testin sonuçlarını ve sınırlamalarını açıklar.
+Bu klasör 0.4.0.dev4 geliştirme sürümüdür. Şema katmanı için 10.000 sentetik alan–komut çiftiyle yeni bir aday eğitildi. [Eğitim verileri ve karşılaştırma](TRAINING.md) ayrı testin sonuçlarını ve sınırlamalarını açıklar.
+
+Varsayılan şema katmanı dev3 ile aynıdır. 10.000 çiftle eğitilen adayı kullanmak için uygulamayı başlatırken `TURNA_SCHEMA=10k` ayarlayın. Bu seçenek açıklamalı özel alanları etkiler. Örneğin kaynak dizininde `TURNA_SCHEMA=10k python demo_schema.py` çalıştırabilirsiniz. Model yüklenince seçim sabit kalır.
 
 ## Yerel deneme ekranı ve HTTP API
 
@@ -67,7 +69,7 @@ MCP istemcinize aşağıdaki stdio ayarını ekleyin. Gerekirse `turna` yerine k
 
 ## Geliştirme sürümünü dene
 
-Kararlı sürüm [0.3.0](https://pypi.org/project/turna-router/0.3.0/). Bu dizindeki 0.4.0.dev3 yeni bir deneysel katman içerir. Kaynak dizininde `python -m pip install .` ile kurun. Yerel ağırlıklar için TURNA_MODEL değişkenini ayarlayın. Temel model ayrı indirilir.
+Kararlı sürüm [0.3.0](https://pypi.org/project/turna-router/0.3.0/). Bu dizindeki 0.4.0.dev4 yeni bir deneysel katman içerir. Kaynak dizininde `python -m pip install .` ile kurun. Yerel ağırlıklar için TURNA_MODEL değişkenini ayarlayın. Temel model ayrı indirilir.
 
 ```python
 from typing import Annotated
@@ -90,6 +92,27 @@ Kısa alan açıklamaları kullanın. Önce bilinen Türkçe kalıplar uygulanı
 - `agent.tool_calls(queries)` tüm komutlar çözümlenirse Chat Completions tool_calls biçiminde liste üretir. Eksik veya belirsiz bir istek varsa ValueError verir. HTTP sunucusu başlatmaz.
 - `demo_aliases.py` Türkçe sayı sözcükleri ve değer sonrasındaki birimleri tanımlamayı gösterir. `akşam sekiz buçuk` gibi sınırlı saat kalıpları desteklenir.
 
+### Bir aracın sonucunu sonraki adıma bağlama
+
+`python demo_plan.py` komutuyla örneği çalıştırın. Bilge ilk isteği yorumlar. Sonraki araç ve veri yolu uygulama tarafından açıkça belirtilir.
+
+```python
+from demo_plan import agent
+from turna_plan import Result
+
+plan = agent.plan("İzmir için günlük sıcaklıkları getir", step="forecast")
+plan.add("avg", "average", {"values": Result("forecast", ("temperatures",))})
+print(plan.ready())
+# Uygulamanın döndürdüğü örnek veri
+print(plan.ready({"forecast": {"temperatures": [16, 19, 22]}}))
+```
+
+Her `ready` çağrısında tamamlanmış tüm adımların sonuçlarını verin. Hazır öneriler otomatik çalıştırılmaz. Yol verilmezse sonucun tamamı aktarılır. Yol elemanları nesne anahtarı veya sıfırdan başlayan liste indisi olabilir. Her bağlantı bir parametrenin tamamını doldurur. Yalnız önceki adımlara bağlanılabilir. İlk komut belirsizse, bir yol geçersizse ya da değer şemaya uymazsa `ValueError` döner. İlk adımı elle kurmak için `agent.plan().add("forecast", "readings", {"city": "İzmir"})` kullanılabilir.
+
+### Deneysel niyet güveni
+
+`Router(calibrate=True).route("İzmir hava durumu")` yerleşik sınıflandırıcı çalıştığında `intent.name` ve `intent.confidence` alanlarını ekler. Bu değer yalnızca en olası niyet içindir. Parametre doğruluğunu ölçmez. Ham aday puanları, eşikler ve araç seçimi değişmez. Özel araçlar bu seçeneği desteklemez. Küçük testte ölçüler farklı yönlerde değiştiği için varsayılan olarak kapalıdır.
+
 ### İlk şema katmanının ölçümü (dev1)
 
 ```sh
@@ -99,7 +122,7 @@ python demo_aliases.py
 python schema_eval.py schema-eval.pt
 ```
 
-Eğitim için `python train_schema.py schema-train.pt` çalıştırın. dev1 için 224, bu sürümde 1.520 sentetik alan-komut çifti kullanılır. Önbellek yolu ile değerlendirme yolu farklı olmalıdır. Bu komut schema.safetensors dosyasının üzerine yazar.
+Güncel eğitim için `python train_schema.py schema-cache candidate.safetensors` çalıştırın. Veri üretimi ve ağırlık seçimi [eğitim kılavuzunda](TRAINING.md) açıklanır. Aşağıdaki tablo dev1 dönemine aittir.
 
 | Deneme | Sonuç | Yorum |
 |---|---:|---|

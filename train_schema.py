@@ -4,7 +4,8 @@ from pathlib import Path
 
 import torch
 from safetensors.torch import save_file
-from train import fit
+from hashlib import sha256
+import json
 from turna_slots import Encoder, ROOT, REV
 from turna_slots.schema import prompt, conditioned_features
 
@@ -45,42 +46,92 @@ def initial_rows():
                 yield ("referans kodu",q,-1,-1)
 
 
-def rows():
+def previous_rows():
     from schema_data import expanded
     yield from initial_rows()
     yield from expanded()
 
 
-def train(path, target=None):
-    data = list(rows())
-    from schema_compare import audit
-    audit()
-    inputs = [prompt(key,q) for key,q,_,_ in data]
-    if not path.exists():
-        engine = Encoder()
-        encoded = []
-        for i in range(0,len(inputs),24):
-            encoded.extend(engine.encode(inputs[i:i+24]))
-            print(len(encoded),"/",len(inputs),flush=True)
-        torch.save((REV,inputs,encoded),path)
-    rev,texts,encoded = torch.load(path,weights_only=True,map_location="cpu")
-    if (rev,texts)!=(REV,inputs):
-        raise ValueError("Eğitim vektörleri bu veri sürümüyle eşleşmiyor. Yeni bir dosya adı kullanın.")
-    xs, ys = [], []
-    for (label,q,start,end),full,(states,offsets) in zip(data,inputs,encoded,strict=True):
-        states = conditioned_features(q,label,states,offsets)
-        prefix = len(full)-len(q)
+def rows():
+    from corpus10k import additions
+    previous=list(previous_rows())
+    yield from previous
+    yield from additions(previous)
+
+
+def features_for(rows, encoded):
+    xs,ys=[],[]
+    for (label,q,start,end),(states,offsets) in zip(rows,encoded,strict=True):
+        states=conditioned_features(q,label,states,offsets)
+        prefix=len(prompt(label,""))
         for j,(a,b) in enumerate(offsets):
-            a,b = max(0,a-prefix),b-prefix
+            a,b=max(0,a-prefix),b-prefix
             if b>0 and q[a:b].strip():
-                xs.append(states[j:j+1])
+                xs.append(states[j])
                 ys.append(int(start>=0 and a<end and b>start and bool(q[max(a,start):min(b,end)].strip())))
+    return torch.stack(xs),torch.tensor(ys)
+
+
+def shards(data,path,prior):
+    """Cache small CPU feature shards. Interrupted runs reuse completed blocks."""
+    path.mkdir(parents=True,exist_ok=True)
+    engine=None
+    previous=[]
+    if prior:
+        revision,texts,previous=torch.load(prior,weights_only=True,map_location="cpu")
+        if revision!=REV or texts!=[prompt(k,q) for k,q,_,_ in data[:len(previous)]]:
+            raise ValueError("Önceki vektörler bu veriyle uyumsuz")
+    paths=[]
+    signature=sha256((ROOT/"schema.py").read_bytes()+Path(__file__).read_bytes()+REV.encode()).hexdigest()
+    for start in range(0,len(data),160):
+        current=data[start:start+160]
+        digest=sha256((signature+json.dumps(current)).encode()).hexdigest()[:16]
+        dest=path/f"{start:05}-{digest}.pt"
+        paths.append(dest)
+        if dest.exists():
+            continue
+        encoded=previous[start:start+len(current)]
+        remaining=[prompt(k,q) for k,q,_,_ in current[len(encoded):]]
+        if remaining and engine is None:
+            engine=Encoder()
+        for i in range(0,len(remaining),40):
+            encoded.extend(engine.encode(remaining[i:i+40]))
+        temporary=dest.with_suffix(".tmp")
+        torch.save(features_for(current,encoded),temporary)
+        temporary.replace(dest)
+        print(f"{start+len(current)}/{len(data)}",flush=True)
+    return paths
+
+
+def train(path,target,prior=None):
+    from schema_compare import audit
     torch.manual_seed(19)
     torch.set_num_threads(4)
-    params = fit(xs,ys,[0,1])
-    save_file(params,str(target or ROOT/"schema.safetensors"),metadata={"revision":REV})
-    print(len(data),len(ys),sum(ys),sum(t.numel() for t in params.values()))
+    data=audit()
+    paths=shards(data,path,prior)
+    from turna_slots import features
+    batches=[torch.load(p,weights_only=True,map_location="cpu") for p in paths]
+    x=torch.cat([chunk for chunk,_ in batches])
+    y=torch.cat([labels for _,labels in batches])
+    del batches
+    x=features(x)
+    layer=torch.nn.Linear(x.shape[1],2)
+    optimizer=torch.optim.AdamW(layer.parameters(),lr=.003,weight_decay=.01)
+    weights=torch.bincount(y,minlength=2).float().clamp_min(1).rsqrt()
+    for epoch in range(80):
+        optimizer.zero_grad()
+        loss=torch.nn.functional.cross_entropy(layer(x),y,weight=weights)
+        loss.backward()
+        optimizer.step()
+    save_file(layer.state_dict(),str(target),metadata={"revision":REV,"rows":str(len(data))})
+    print(len(data),len(y),int(y.sum()),sum(t.numel() for t in layer.parameters()))
 
 
 if __name__=="__main__":
-    train(Path(sys.argv[1]), sys.argv[2] if len(sys.argv)>2 else None)
+    import argparse
+    cli=argparse.ArgumentParser()
+    cli.add_argument("cache_dir",type=Path)
+    cli.add_argument("target",type=Path)
+    cli.add_argument("--previous",type=Path)
+    args=cli.parse_args()
+    train(args.cache_dir,args.target,args.previous)

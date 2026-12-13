@@ -1,0 +1,37 @@
+{
+  "temperature": 2.5,
+  "revision": "fe3d333f21dca7dc28d62bffc9d9a8660f2efd16",
+  "heads_sha256": "2153767827d3cd1bff3bf16cdb491d250fda70c035b4fd75c91c530161d100fa",
+  "fit": {
+    "before": {
+      "size": 56,
+      "hits": 49,
+      "ece": 0.11183,
+      "nll": 0.5698,
+      "brier": 0.20883
+    },
+    "after": {
+      "size": 56,
+      "hits": 49,
+      "ece": 0.05919,
+      "nll": 0.34233,
+      "brier": 0.17583
+    }
+  },
+  "evaluation": {
+    "before": {
+      "size": 35,
+      "hits": 32,
+      "ece": 0.07901,
+      "nll": 0.52095,
+      "brier": 0.17333
+    },
+    "after": {
+      "size": 35,
+      "hits": 32,
+      "ece": 0.12457,
+      "nll": 0.32864,
+      "brier": 0.17112
+    }
+  }
+}

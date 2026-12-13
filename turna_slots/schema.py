@@ -5,10 +5,13 @@ def prompt(description, query):
 
 
 class Probe:
-    def __init__(self):
+    def __init__(self, variant="default"):
         from safetensors.torch import load_file
         from . import ROOT
-        self.layer = load_file(str(ROOT/"schema.safetensors"))
+        files = {"default": "schema.safetensors", "10k": "schema10k.safetensors"}
+        if variant not in files:
+            raise ValueError("Bilinmeyen şema katmanı")
+        self.layer = load_file(str(ROOT/files[variant]))
 
     def decode(self, query, label, encoded, *, raw=False):
         from . import features

@@ -8,6 +8,7 @@ from turna_slots.schema import Probe,prompt
 from schema_data import check,normalize
 from train_schema import rows
 from field_holdout import CHECKS
+from field_challenge import CHALLENGE
 
 ROOT=Path(__file__).parent
 # Expected null denotes an absent field. No action routing or unit aliases are used.
@@ -40,12 +41,17 @@ TEST = [
 ]
 
 
+SPLITS={"development":TEST,"final":CHECKS,"challenge":CHALLENGE}
+
+
 def records(split="development"):
-    return [(label,q,value) for q,fields in (TEST if split=="development" else CHECKS) for label,value in fields.items()]
+    if split not in SPLITS:
+        raise ValueError("Bilinmeyen değerlendirme kümesi")
+    return [(label,q,value) for q,fields in SPLITS[split] for label,value in fields.items()]
 
 
 def evaluation_queries():
-    queries=[q for q,_ in TEST+CHECKS]
+    queries=[q for q,_ in TEST+CHECKS+CHALLENGE]
     for path in list((ROOT/"bench").glob("*.jsonl")) + [ROOT/name for name in ("cases.jsonl","unseen.jsonl","final.jsonl")]:
         for line in path.read_text().splitlines():
             obj=json.loads(line)
@@ -60,15 +66,17 @@ def evaluation_queries():
 def audit():
     data=list(rows())
     check(data,evaluation_queries())
-    assert not set(normalize(label) for label,_,_ in records()+records("final")) & set(normalize(row[0]) for row in data)
-    if {normalize(q) for q,_ in TEST} & {normalize(q) for q,_ in CHECKS}:
-        raise ValueError("Development and final sets must not overlap")
+    held_out={normalize(label) for split in SPLITS for label,_,_ in records(split)}
+    overlap=held_out & {normalize(row[0]) for row in data}
+    if overlap:
+        raise ValueError(f"Overlapping fields {overlap}")
+    queries=[normalize(q) for split in SPLITS.values() for q,_ in split]
+    if len(queries)!=len(set(queries)):
+        raise ValueError("Evaluation queries must not overlap")
     return data
 
 
 def vectors(path,split):
-    if split not in ("development","final"):
-        raise ValueError("Beklenen küme: development veya final")
     inputs=[prompt(k,q) for k,q,v in records(split)]
     if not path.exists():
         encoder=Encoder()
