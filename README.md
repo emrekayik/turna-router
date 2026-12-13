@@ -1,8 +1,53 @@
-# Turna 0.3 · Bilge ile Türkçe araç çağrıları
+# Turna 0.4.0.dev1 · Bilge ile Türkçe araç çağrıları
 
 [Bilge ile geliştirilmiştir](https://bilge.gov.tr/license) · [Kaynak kodu](https://github.com/emrekayik/turna-router) · [Model kartı](https://huggingface.co/emrekayik/turna-router)
 
 Turna, Türkçe bir komuttan tek bir JSON çağrısı önerir. Yerleşik araçlar için [Bilge-embedding-1B](https://huggingface.co/BILGEM-AI/Bilge-embedding-1B) bir kez çalışır. İki küçük doğrusal sınıflandırıcı aynı gizli durumları paylaşır. Başka dil modeli veya uzak çıkarım servisi kullanılmaz.
+
+## Geliştirme sürümünü dene
+
+Kararlı sürüm [0.3.0](https://pypi.org/project/turna-router/0.3.0/). Bu dizindeki 0.4.0.dev1 yeni bir deneysel katman içerir. Kaynak dizininde `python -m pip install .` ile kurun. Yerel ağırlıklar için TURNA_MODEL değişkenini ayarlayın. Temel model ayrı indirilir.
+
+```python
+from typing import Annotated
+from turna import Agent
+
+agent = Agent()
+
+@agent.tool
+def reserve_table(x: Annotated[str, "restoran"],
+                  y: Annotated[int, "misafir sayısı", {"aliases":["kişilik"]}]):
+    """Restoranda masa rezervasyonu yap."""
+
+print(agent.predict('Masa rezervasyonu yap, restoran "Lale", misafir sayısı 5'))
+```
+
+Kısa alan açıklamaları kullanın. Önce bilinen Türkçe kalıplar uygulanır. Kalan açıklamalı string, integer ve number alanları için Bilge alan açıklamasıyla komutu birlikte işler. 4.126 parametreli ek katman her tokenın aranan alana ait olup olmadığını tahmin eder. Açık etiket, sayı ve tırnak kuralları tahmini destekler. Özel fonksiyonlar çalıştırılmaz. Model çıktısını otomatik çalıştırmadan önce kullanıcı niyetini doğrulayın.
+
+- `agent.predict_many(["komut 1", "komut 2"])` sonuçları sırayla döndürür. Tek metinde noktalı virgül, satır sonu veya “ve ayrıca” ile ayrılmış komutlar kabul edilir. Bu işlem paralel yürütme veya çağrılar arası veri aktarımı sağlamaz.
+- `Agent.from_mcp(listing)` bir MCP tools/list yanıtının araçlarını içe aktarır. Güvenilir şemalar kullanın. Bu bir ağ istemcisi değildir.
+- `agent.tool_calls(queries)` tüm komutlar çözümlenirse Chat Completions tool_calls biçiminde liste üretir. Eksik veya belirsiz bir istek varsa ValueError verir. HTTP sunucusu başlatmaz.
+- `demo_aliases.py` Türkçe sayı sözcükleri ve değer sonrasındaki birimleri tanımlamayı gösterir. `akşam sekiz buçuk` gibi sınırlı saat kalıpları desteklenir.
+
+### Yeni katmanı ölçme
+
+```sh
+python demo_schema.py
+python check_transfer.py
+python demo_aliases.py
+python schema_eval.py schema-eval.pt
+```
+
+Eğitim için `python train_schema.py schema-train.pt` çalıştırın. 224 sentetik alan-komut çifti kullanılır. Önbellek yolu ile değerlendirme yolu farklı olmalıdır. Bu komut schema.safetensors dosyasının üzerine yazar.
+
+| Deneme | Sonuç | Yorum |
+|---|---:|---|
+| Alan çıkarımı, geliştirme | 22/24 | 16/18 mevcut değer, 6/6 bulunmayan değer |
+| Üç yeni araç, geliştirme | 9/9 | Sayı kuralı eklenmeden önce 8/9 |
+| Ayrılmış ifadeler | 6/8 | 3/5 tam çağrı ve 3/3 eksik veya konu dışı istek |
+| Elle tanımlanan eş anlamlılarla tekrar | 2/2 | Hatalı iki örneğe özel ek bilgi kullanıldı |
+
+Ayrılmış kümede “6 kişilik” ile “RAM” ve “diskli” ifadeleri yalnızca kısa alan açıklamalarıyla çözülemedi. Bu küçük denemeler genel zero-shot başarımı göstermez.
 
 ## Kendi aracını kaydet
 
@@ -26,14 +71,14 @@ print(result)
 - Açıklama için docstring veya `@agent.tool(description="...")` kullanın. Parametre tipleri str, int, float, bool, list[T], Literal ve birleşim tiplerini destekler. Varsayılanı bulunan parametreleri atlayabilirsiniz. Tip bilgileri Python tarafından çözümlendiği için yalnızca güvendiğiniz fonksiyonları kaydedin.
 - Araç seçimi Bilge ile yapılır. Özel araçların parametre çıkarımı Türkçe kalıplara ve alan adlarına dayanır. Örnek alanlar origin, destination, date, city, days, recipient, message, time ve count. Bugün, yarın ve öbür gün Türkiye saatine göre çözümlenir. Testlerde `today=` ile bir datetime.date nesnesi verilebilir.
 - Özel araçlar için varsayılan eşik 0,46. En az iki alan çıkarılıp şema doğrulanırsa ve rakiple fark en az 0,10 ise eşik 0,40 olur. `Agent(threshold=0.5)` bu esnekliği kapatır. Bu değerler küçük geliştirme örnekleri üzerinde ayarlandı.
-- Tüm şemalar için `istek :: {"alan":"değer"}` biçimi de desteklenir. Serbest metinden yeni alanları öğrenme ve çoklu çağrı henüz desteklenmiyor.
+- Tüm şemalar için `istek :: {"alan":"değer"}` biçimi de desteklenir. Bağımsız çoklu komutlar için predict_many kullanın.
 
 ## Hızlı başlangıç
 
 Python 3.11–3.13 kullanın. [Bilge model sayfasında](https://huggingface.co/BILGEM-AI/Bilge-embedding-1B) erişim koşullarını kabul edin. İlk kullanımda Hugging Face üzerinden temel model indirilir. Turna yalnızca kendi sınıflandırma katmanlarını içerir. Bu bağımsız proje TÜBİTAK tarafından onaylanmış resmî bir ürün değildir.
 
 ```sh
-python -m pip install turna-router==0.3.0
+python -m pip install .
 hf auth login
 turna "Konya'da yarın hava nasıl?"
 turna --stats "10 20 30 ortalamasını bul"
