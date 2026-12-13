@@ -29,19 +29,22 @@ class Probe:
         import re
         # Keep explicitly delimited values intact even when subword tags disagree.
         mentions = list(re.finditer(r"(?<!\w)"+re.escape(label)+r"(?!\w)",query,re.I))
+        # A label can also occur in the action ("filter by price, price: 15").
+        # Only bind occurrences with an explicit adjacent value.
+        bound = []
+        for mention in mentions:
+            rest = query[mention.end():]
+            numeric = re.match(r"\s*(?:[:=]\s*)?(-?\d+(?:[.,]\d+)?)(?=\s|[,;]|$)",rest)
+            quoted = re.match(r'\s*(?:olarak\s+)?[:=]?\s*["“]([^"”]+)["”]',rest)
+            value = re.match(r"\s*[:=]\s*([^,;]+?)(?=,|;|$)",rest)
+            if numeric or quoted:
+                bound.append((numeric or quoted)[1])
+            elif value and not re.search(r"\bve\b|[:=]",value[1]):
+                bound.append(value[1].strip())
+        if bound:
+            return bound[0] if len(bound)==1 else None
         if len(mentions)>1:
             return None
-        if mentions:
-            rest = query[mentions[0].end():]
-            numeric = re.match(r"\s*(?:[:=]\s*)?(-?\d+(?:[.,]\d+)?)(?=\s|[,;]|$)",rest)
-            if numeric:
-                return numeric[1]
-            explicit = re.match(r'\s*(?:olarak\s+)?[:=]?\s*["“]([^"”]+)["”]',rest)
-            if explicit:
-                return explicit[1]
-            value = re.match(r"\s*[:=]\s*([^,;]+?)(?=,|;|$)",rest)
-            if value and not re.search(r"\bve\b|[:=]", value[1]):
-                return value[1].strip()
         if len(spans)!=1:
             return None
         start,end = spans[0]
@@ -93,6 +96,19 @@ def read_fields(encoder, probe, q, properties):
         batch = requests[start:start+8]
         encoded = encoder.encode([prompt(label,q) for _,label,_ in batch])
         for (key,label,kind),vectors in zip(batch,encoded,strict=True):
+            from turna_tr import unit_value, quoted_modifier, contextual_number, named_modifier
+            if kind=="string":
+                modifier=quoted_modifier(q,label) or named_modifier(q,label)
+                if modifier is not None:
+                    result[key]=modifier
+                    continue
+            else:
+                n=unit_value(q,label)
+                if n is None:
+                    n=contextual_number(q,label)
+                if n is not None:
+                    result[key]=n
+                    continue
             value = probe.decode(q,label,vectors)
             if value is None:
                 continue

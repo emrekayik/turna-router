@@ -1,0 +1,80 @@
+{"group": "explicit", "query": "misafir sayısı 3, restoran \"Kumsal\", Restoranda masa rezervasyonu yap", "status": "call", "name": "reserve_table", "arguments": {"arg_a": "Kumsal", "arg_b": 3}}
+{"group": "natural", "query": "\"Kumsal\" restoranında 3 kişilik masa ayırt", "status": "call", "name": "reserve_table", "arguments": {"arg_a": "Kumsal", "arg_b": 3}}
+{"group": "explicit", "query": "Restoranda masa rezervasyonu yap, restoran: \"Liman\", misafir sayısı: 6", "status": "call", "name": "reserve_table", "arguments": {"arg_a": "Liman", "arg_b": 6}}
+{"group": "natural", "query": "\"Liman\" restoranında 6 kişilik masa ayırt", "status": "call", "name": "reserve_table", "arguments": {"arg_a": "Liman", "arg_b": 6}}
+{"group": "explicit", "query": "misafir sayısı 4, restoran \"Poyraz\", Restoranda masa rezervasyonu yap", "status": "call", "name": "reserve_table", "arguments": {"arg_a": "Poyraz", "arg_b": 4}}
+{"group": "natural", "query": "\"Poyraz\" restoranında 4 kişilik masa ayırt", "status": "call", "name": "reserve_table", "arguments": {"arg_a": "Poyraz", "arg_b": 4}}
+{"group": "explicit", "query": "Restoranda masa rezervasyonu yap, restoran: \"Kırmızı Ev\", misafir sayısı: 5", "status": "call", "name": "reserve_table", "arguments": {"arg_a": "Kırmızı Ev", "arg_b": 5}}
+{"group": "natural", "query": "\"Kırmızı Ev\" restoranında 5 kişilik masa ayırt", "status": "call", "name": "reserve_table", "arguments": {"arg_a": "Kırmızı Ev", "arg_b": 5}}
+{"group": "explicit", "query": "misafir sayısı 2, restoran \"Mercan\", Restoranda masa rezervasyonu yap", "status": "call", "name": "reserve_table", "arguments": {"arg_a": "Mercan", "arg_b": 2}}
+{"group": "natural", "query": "\"Mercan\" restoranında 2 kişilik masa ayırt", "status": "call", "name": "reserve_table", "arguments": {"arg_a": "Mercan", "arg_b": 2}}
+{"group": "missing", "query": "Restoranda masa rezervasyonu yap, restoran: Liman", "status": "clarify", "name": "reserve_table"}
+{"group": "missing", "query": "Restoranda masa rezervasyonu yap, misafir sayısı: 4", "status": "clarify", "name": "reserve_table"}
+{"group": "explicit", "query": "depolama 128, bellek 8, Dizüstü bilgisayarları bellek ve depolama kapasitesine göre filtrele", "status": "call", "name": "filter_laptops", "arguments": {"arg_a": 8, "arg_b": 128}}
+{"group": "natural", "query": "8 GB RAM ve 128 GB diskli dizüstü bilgisayar ara", "status": "call", "name": "filter_laptops", "arguments": {"arg_a": 8, "arg_b": 128}}
+{"group": "explicit", "query": "Dizüstü bilgisayarları bellek ve depolama kapasitesine göre filtrele, bellek: 24, depolama: 512", "status": "call", "name": "filter_laptops", "arguments": {"arg_a": 24, "arg_b": 512}}
+{"group": "natural", "query": "24 GB RAM ve 512 GB diskli dizüstü bilgisayar ara", "status": "call", "name": "filter_laptops", "arguments": {"arg_a": 24, "arg_b": 512}}
+{"group": "explicit", "query": "depolama 1024, bellek 64, Dizüstü bilgisayarları bellek ve depolama kapasitesine göre filtrele", "status": "call", "name": "filter_laptops", "arguments": {"arg_a": 64, "arg_b": 1024}}
+{"group": "natural", "query": "64 GB RAM ve 1024 GB diskli dizüstü bilgisayar ara", "status": "call", "name": "filter_laptops", "arguments": {"arg_a": 64, "arg_b": 1024}}
+{"group": "explicit", "query": "Dizüstü bilgisayarları bellek ve depolama kapasitesine göre filtrele, bellek: 16, depolama: 256", "status": "call", "name": "filter_laptops", "arguments": {"arg_a": 16, "arg_b": 256}}
+{"group": "natural", "query": "16 GB RAM ve 256 GB diskli dizüstü bilgisayar ara", "status": "call", "name": "filter_laptops", "arguments": {"arg_a": 16, "arg_b": 256}}
+{"group": "explicit", "query": "depolama 2048, bellek 32, Dizüstü bilgisayarları bellek ve depolama kapasitesine göre filtrele", "status": "call", "name": "filter_laptops", "arguments": {"arg_a": 32, "arg_b": 2048}}
+{"group": "natural", "query": "32 GB RAM ve 2048 GB diskli dizüstü bilgisayar ara", "status": "call", "name": "filter_laptops", "arguments": {"arg_a": 32, "arg_b": 2048}}
+{"group": "missing", "query": "Dizüstü bilgisayarları bellek ve depolama kapasitesine göre filtrele, bellek: 24", "status": "clarify", "name": "filter_laptops"}
+{"group": "missing", "query": "Dizüstü bilgisayarları bellek ve depolama kapasitesine göre filtrele, depolama: 1024", "status": "clarify", "name": "filter_laptops"}
+{"group": "explicit", "query": "koltuk numarası 42, istasyon \"Söğütlüçeşme\", Tren bileti ara ve koltuk seç", "status": "call", "name": "train_ticket", "arguments": {"arg_a": "Söğütlüçeşme", "arg_b": 42}}
+{"group": "natural", "query": "\"Söğütlüçeşme\" istasyonundan tren bileti ara, koltuk numarası 42", "status": "call", "name": "train_ticket", "arguments": {"arg_a": "Söğütlüçeşme", "arg_b": 42}}
+{"group": "explicit", "query": "Tren bileti ara ve koltuk seç, istasyon: \"Bostancı\", koltuk numarası: 18", "status": "call", "name": "train_ticket", "arguments": {"arg_a": "Bostancı", "arg_b": 18}}
+{"group": "natural", "query": "\"Bostancı\" istasyonundan tren bileti ara, koltuk numarası 18", "status": "call", "name": "train_ticket", "arguments": {"arg_a": "Bostancı", "arg_b": 18}}
+{"group": "explicit", "query": "koltuk numarası 32, istasyon \"Sincan\", Tren bileti ara ve koltuk seç", "status": "call", "name": "train_ticket", "arguments": {"arg_a": "Sincan", "arg_b": 32}}
+{"group": "natural", "query": "\"Sincan\" istasyonundan tren bileti ara, koltuk numarası 32", "status": "call", "name": "train_ticket", "arguments": {"arg_a": "Sincan", "arg_b": 32}}
+{"group": "explicit", "query": "Tren bileti ara ve koltuk seç, istasyon: \"Polatlı\", koltuk numarası: 7", "status": "call", "name": "train_ticket", "arguments": {"arg_a": "Polatlı", "arg_b": 7}}
+{"group": "natural", "query": "\"Polatlı\" istasyonundan tren bileti ara, koltuk numarası 7", "status": "call", "name": "train_ticket", "arguments": {"arg_a": "Polatlı", "arg_b": 7}}
+{"group": "explicit", "query": "koltuk numarası 9, istasyon \"Pendik\", Tren bileti ara ve koltuk seç", "status": "call", "name": "train_ticket", "arguments": {"arg_a": "Pendik", "arg_b": 9}}
+{"group": "natural", "query": "\"Pendik\" istasyonundan tren bileti ara, koltuk numarası 9", "status": "call", "name": "train_ticket", "arguments": {"arg_a": "Pendik", "arg_b": 9}}
+{"group": "missing", "query": "Tren bileti ara ve koltuk seç, istasyon: Bostancı", "status": "clarify", "name": "train_ticket"}
+{"group": "missing", "query": "Tren bileti ara ve koltuk seç, koltuk numarası: 32", "status": "clarify", "name": "train_ticket"}
+{"group": "explicit", "query": "üst sınır 250, grup \"Sonbahar\", Konser bileti bul ve bilet fiyatını filtrele", "status": "call", "name": "concert_search", "arguments": {"arg_a": "Sonbahar", "arg_b": 250}}
+{"group": "natural", "query": "\"Sonbahar\" grubunun konser biletlerini ara, üst sınır 250", "status": "call", "name": "concert_search", "arguments": {"arg_a": "Sonbahar", "arg_b": 250}}
+{"group": "explicit", "query": "Konser bileti bul ve bilet fiyatını filtrele, grup: \"Çatı\", üst sınır: 850", "status": "call", "name": "concert_search", "arguments": {"arg_a": "Çatı", "arg_b": 850}}
+{"group": "natural", "query": "\"Çatı\" grubunun konser biletlerini ara, üst sınır 850", "status": "call", "name": "concert_search", "arguments": {"arg_a": "Çatı", "arg_b": 850}}
+{"group": "explicit", "query": "üst sınır 450, grup \"Aralık\", Konser bileti bul ve bilet fiyatını filtrele", "status": "call", "name": "concert_search", "arguments": {"arg_a": "Aralık", "arg_b": 450}}
+{"group": "natural", "query": "\"Aralık\" grubunun konser biletlerini ara, üst sınır 450", "status": "call", "name": "concert_search", "arguments": {"arg_a": "Aralık", "arg_b": 450}}
+{"group": "explicit", "query": "Konser bileti bul ve bilet fiyatını filtrele, grup: \"Yol\", üst sınır: 600", "status": "call", "name": "concert_search", "arguments": {"arg_a": "Yol", "arg_b": 600}}
+{"group": "natural", "query": "\"Yol\" grubunun konser biletlerini ara, üst sınır 600", "status": "call", "name": "concert_search", "arguments": {"arg_a": "Yol", "arg_b": 600}}
+{"group": "explicit", "query": "üst sınır 1230, grup \"Karavan\", Konser bileti bul ve bilet fiyatını filtrele", "status": "call", "name": "concert_search", "arguments": {"arg_a": "Karavan", "arg_b": 1230}}
+{"group": "natural", "query": "\"Karavan\" grubunun konser biletlerini ara, üst sınır 1230", "status": "call", "name": "concert_search", "arguments": {"arg_a": "Karavan", "arg_b": 1230}}
+{"group": "missing", "query": "Konser bileti bul ve bilet fiyatını filtrele, grup: Çatı", "status": "clarify", "name": "concert_search"}
+{"group": "missing", "query": "Konser bileti bul ve bilet fiyatını filtrele, üst sınır: 450", "status": "clarify", "name": "concert_search"}
+{"group": "explicit", "query": "sayı numarası 23, dergi \"Tarih\", Dergi arşivinde sayı ve yayın ara", "status": "call", "name": "archive_scan", "arguments": {"arg_a": "Tarih", "arg_b": 23}}
+{"group": "natural", "query": "\"Tarih\" dergisini arşivde bul, sayı numarası 23", "status": "call", "name": "archive_scan", "arguments": {"arg_a": "Tarih", "arg_b": 23}}
+{"group": "explicit", "query": "Dergi arşivinde sayı ve yayın ara, dergi: \"Uzay\", sayı numarası: 81", "status": "call", "name": "archive_scan", "arguments": {"arg_a": "Uzay", "arg_b": 81}}
+{"group": "natural", "query": "\"Uzay\" dergisini arşivde bul, sayı numarası 81", "status": "call", "name": "archive_scan", "arguments": {"arg_a": "Uzay", "arg_b": 81}}
+{"group": "explicit", "query": "sayı numarası 10, dergi \"Bilişim\", Dergi arşivinde sayı ve yayın ara", "status": "call", "name": "archive_scan", "arguments": {"arg_a": "Bilişim", "arg_b": 10}}
+{"group": "natural", "query": "\"Bilişim\" dergisini arşivde bul, sayı numarası 10", "status": "call", "name": "archive_scan", "arguments": {"arg_a": "Bilişim", "arg_b": 10}}
+{"group": "explicit", "query": "Dergi arşivinde sayı ve yayın ara, dergi: \"Mutfak\", sayı numarası: 49", "status": "call", "name": "archive_scan", "arguments": {"arg_a": "Mutfak", "arg_b": 49}}
+{"group": "natural", "query": "\"Mutfak\" dergisini arşivde bul, sayı numarası 49", "status": "call", "name": "archive_scan", "arguments": {"arg_a": "Mutfak", "arg_b": 49}}
+{"group": "explicit", "query": "sayı numarası 150, dergi \"Doğa\", Dergi arşivinde sayı ve yayın ara", "status": "call", "name": "archive_scan", "arguments": {"arg_a": "Doğa", "arg_b": 150}}
+{"group": "natural", "query": "\"Doğa\" dergisini arşivde bul, sayı numarası 150", "status": "call", "name": "archive_scan", "arguments": {"arg_a": "Doğa", "arg_b": 150}}
+{"group": "missing", "query": "Dergi arşivinde sayı ve yayın ara, dergi: Uzay", "status": "clarify", "name": "archive_scan"}
+{"group": "missing", "query": "Dergi arşivinde sayı ve yayın ara, sayı numarası: 10", "status": "clarify", "name": "archive_scan"}
+{"group": "explicit", "query": "kontenjan 15, konu \"Müzik\", Kurs kayıtlarını konuya ve kontenjana göre ara", "status": "call", "name": "course_search", "arguments": {"arg_a": "Müzik", "arg_b": 15}}
+{"group": "natural", "query": "\"Müzik\" konulu kurs bul, kontenjan 15", "status": "call", "name": "course_search", "arguments": {"arg_a": "Müzik", "arg_b": 15}}
+{"group": "explicit", "query": "Kurs kayıtlarını konuya ve kontenjana göre ara, konu: \"Fizik\", kontenjan: 36", "status": "call", "name": "course_search", "arguments": {"arg_a": "Fizik", "arg_b": 36}}
+{"group": "natural", "query": "\"Fizik\" konulu kurs bul, kontenjan 36", "status": "call", "name": "course_search", "arguments": {"arg_a": "Fizik", "arg_b": 36}}
+{"group": "explicit", "query": "kontenjan 18, konu \"Tasarım\", Kurs kayıtlarını konuya ve kontenjana göre ara", "status": "call", "name": "course_search", "arguments": {"arg_a": "Tasarım", "arg_b": 18}}
+{"group": "natural", "query": "\"Tasarım\" konulu kurs bul, kontenjan 18", "status": "call", "name": "course_search", "arguments": {"arg_a": "Tasarım", "arg_b": 18}}
+{"group": "explicit", "query": "Kurs kayıtlarını konuya ve kontenjana göre ara, konu: \"Tarih\", kontenjan: 30", "status": "call", "name": "course_search", "arguments": {"arg_a": "Tarih", "arg_b": 30}}
+{"group": "natural", "query": "\"Tarih\" konulu kurs bul, kontenjan 30", "status": "call", "name": "course_search", "arguments": {"arg_a": "Tarih", "arg_b": 30}}
+{"group": "explicit", "query": "kontenjan 24, konu \"Seramik\", Kurs kayıtlarını konuya ve kontenjana göre ara", "status": "call", "name": "course_search", "arguments": {"arg_a": "Seramik", "arg_b": 24}}
+{"group": "natural", "query": "\"Seramik\" konulu kurs bul, kontenjan 24", "status": "call", "name": "course_search", "arguments": {"arg_a": "Seramik", "arg_b": 24}}
+{"group": "missing", "query": "Kurs kayıtlarını konuya ve kontenjana göre ara, konu: Fizik", "status": "clarify", "name": "course_search"}
+{"group": "missing", "query": "Kurs kayıtlarını konuya ve kontenjana göre ara, kontenjan: 18", "status": "clarify", "name": "course_search"}
+{"group": "outside", "query": "İyi geceler", "status": "no_call"}
+{"group": "outside", "query": "Şiir okur musun?", "status": "no_call"}
+{"group": "outside", "query": "Ekran parlaklığını değiştir", "status": "no_call"}
+{"group": "outside", "query": "Kediler neden mırlar?", "status": "no_call"}
+{"group": "outside", "query": "Bana kitap öner", "status": "no_call"}
+{"group": "outside", "query": "Yarın yağmur var mı?", "status": "no_call"}
+{"group": "outside", "query": "Saat kaç?", "status": "no_call"}
+{"group": "outside", "query": "Ankara'yı anlat", "status": "no_call"}

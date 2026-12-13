@@ -1,0 +1,20 @@
+{"group": "natural", "query": "\"Göl\" parkurunda 12 km yürüyüş rotası ara", "status": "call", "name": "hike", "arguments": {"x": "Göl", "y": 12}}
+{"group": "explicit", "query": "Yürüyüş parkuru ara, parkur \"Koru\", mesafe 7", "status": "call", "name": "hike", "arguments": {"x": "Koru", "y": 7}}
+{"group": "missing", "query": "Yürüyüş parkurlarını ara, mesafe 15", "status": "clarify", "name": "hike"}
+{"group": "natural", "query": "\"Elif\" eğitmenli 45 dakikalık atölye etkinliği bul", "status": "call", "name": "workshop", "arguments": {"x": "Elif", "y": 45}}
+{"group": "explicit", "query": "Atölye etkinliği bul, süre 80, eğitmen \"Murat\"", "status": "call", "name": "workshop", "arguments": {"x": "Murat", "y": 80}}
+{"group": "missing", "query": "Atölye etkinliği bul, eğitmen \"Ece\"", "status": "clarify", "name": "workshop"}
+{"group": "natural", "query": "\"Mavi\" otelinde iki kişilik oda ara", "status": "call", "name": "hotel", "arguments": {"x": "Mavi", "y": 2}}
+{"group": "explicit", "query": "Otel rezervasyonu yap, kişi sayısı 3, otel \"Emek\"", "status": "call", "name": "hotel", "arguments": {"x": "Emek", "y": 3}}
+{"group": "missing", "query": "Otel rezervasyonu yap, otel \"Güneş\"", "status": "clarify", "name": "hotel"}
+{"group": "natural", "query": "\"Kâğıt\" yükü için 50 kg nakliye ücreti hesapla", "status": "call", "name": "freight", "arguments": {"x": "Kâğıt", "y": 50}}
+{"group": "explicit", "query": "Nakliye ücreti hesapla, yük \"Cam\", ağırlık 40", "status": "call", "name": "freight", "arguments": {"x": "Cam", "y": 40}}
+{"group": "missing", "query": "Nakliye ücreti hesapla, ağırlık 90", "status": "clarify", "name": "freight"}
+{"group": "natural", "query": "\"Bilim\" müzesine 90 TL giriş bileti bul", "status": "call", "name": "museum", "arguments": {"x": "Bilim", "y": 90}}
+{"group": "explicit", "query": "Müze giriş bileti göster, müze \"Sanat\", ücret 180", "status": "call", "name": "museum", "arguments": {"x": "Sanat", "y": 180}}
+{"group": "missing", "query": "Müze giriş bileti göster, müze \"Deniz\"", "status": "clarify", "name": "museum"}
+{"group": "outside", "query": "Deniz kaç derece?", "status": "no_call"}
+{"group": "outside", "query": "Bugün maç var mı?", "status": "no_call"}
+{"group": "outside", "query": "Bana bilmece sor", "status": "no_call"}
+{"group": "outside", "query": "Ders çalışacağım", "status": "no_call"}
+{"group": "outside", "query": "Ses düzeyini düşür", "status": "no_call"}

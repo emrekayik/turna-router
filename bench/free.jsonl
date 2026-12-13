@@ -1,0 +1,20 @@
+{"query":"Yarın akşam iki kişilik yer lazım, Kumsal restoranında masa ayır.","status":"call","name":"reserve_table","arguments":{"arg_a":"Kumsal","arg_b":2}}
+{"query":"Bize Liman'dan dört kişilik masa bulabilir misin?","status":"call","name":"reserve_table","arguments":{"arg_a":"Liman","arg_b":4}}
+{"query":"Bilgisayar bakıyorum, 32 GB RAM olsun, 512 GB SSD yeterli.","status":"call","name":"filter_laptops","arguments":{"arg_a":32,"arg_b":512}}
+{"query":"16 GB RAM ve 256 GB depolama olan dizüstü bilgisayarları gösterir misin?","status":"call","name":"filter_laptops","arguments":{"arg_a":16,"arg_b":256}}
+{"query":"Trene Pendik'ten bineceğim, 12 numaralı koltuğu seç.","status":"call","name":"train_ticket","arguments":{"arg_a":"Pendik","arg_b":12}}
+{"query":"Sincan istasyonundan tren bileti istiyorum, koltuk numarası 24 olsun.","status":"call","name":"train_ticket","arguments":{"arg_a":"Sincan","arg_b":24}}
+{"query":"Sonbahar konseri için en fazla 600 lira verebilirim, bilet var mı?","status":"call","name":"concert_search","arguments":{"arg_a":"Sonbahar","arg_b":600}}
+{"query":"“Çatı” grubunun konserine bilet bakalım. Üst sınır 950 lira.","status":"call","name":"concert_search","arguments":{"arg_a":"Çatı","arg_b":950}}
+{"query":"Arşivden Uzay dergisinin 15. sayısını çıkar.","status":"call","name":"archive_scan","arguments":{"arg_a":"Uzay","arg_b":15}}
+{"query":"Bana “Tarih” dergisini bulur musun? Sayı numarası 61.","status":"call","name":"archive_scan","arguments":{"arg_a":"Tarih","arg_b":61}}
+{"query":"On beş kişilik seramik kursu arıyorum.","status":"call","name":"course_search","arguments":{"arg_a":"seramik","arg_b":15}}
+{"query":"“Müzik” konulu kurs kayıtlarına bak, kontenjan 40 olsun.","status":"call","name":"course_search","arguments":{"arg_a":"Müzik","arg_b":40}}
+{"query":"Bir restorana masa ayırtmak istiyorum.","status":"clarify","name":"reserve_table"}
+{"query":"Dizüstü bilgisayar ara, sadece 8 GB RAM olmalı.","status":"clarify","name":"filter_laptops"}
+{"query":"Konser biletlerini filtrelemek istiyorum.","status":"clarify","name":"concert_search"}
+{"query":"Kurs kayıtlarını araştırır mısın?","status":"clarify","name":"course_search"}
+{"query":"Yarın aramamı hatırlat.","status":"no_call"}
+{"query":"Bana bir kelime oyunu öner.","status":"no_call"}
+{"query":"Dün okuduğum derginin kapağı çok güzeldi.","status":"no_call"}
+{"query":"Teşekkürler, başka bir şey istemiyorum.","status":"no_call"}

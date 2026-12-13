@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Turna • Araç laboratuvarı</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f1;color:#1b2628;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{border-bottom:1px solid #d7dcd6;background:#fff}nav,main{width:min(1160px,92vw);margin:auto}nav,.row,summary{display:flex;align-items:center;justify-content:space-between;gap:12px}nav{height:72px}strong{font-size:24px;letter-spacing:-1px;display:flex;gap:10px;align-items:center}svg{width:38px}nav span,.mono,small,aside{font:12px/1.6 ui-monospace,monospace}nav span{background:#edf4eb;color:#20644a;padding:6px 12px;border-radius:50px}h1{font-size:clamp(32px,4vw,52px);letter-spacing:-.055em;line-height:1.12;margin:48px 0 10px}p{margin:0 0 24px;color:#596366}section{display:grid;grid-template-columns:1fr 1fr;gap:20px}article{min-width:0;padding:26px;border:1px solid #daddd8;border-radius:18px;background:white;box-shadow:0 3px 4px #15292104}label,b{font-size:16px;letter-spacing:-.02em;font-weight:620}select,button,textarea{font:inherit;color:inherit}button,select,summary{cursor:pointer}button,select{border:1px solid #daddd8;background:white;padding:8px 11px;border-radius:9px;font-size:13px}button:hover{border-color:#138061;background:#f1faf6}textarea{width:100%;padding:16px;border-radius:12px;border:1px solid #cbd4d0;background:#fafbf9;resize:vertical;min-height:116px;font-size:19px;line-height:1.45;margin:14px 0 6px}textarea:focus,button:focus-visible,select:focus{outline:2px solid #218065;outline-offset:2px}.chips{display:flex;gap:7px;flex-wrap:wrap}#run{background:#14674f;color:white;border:0;font-size:15px;font-weight:600;padding:13px 20px;display:flex;justify-content:space-between;width:100%;margin-top:22px}#run:hover{background:#095640}#run:disabled{opacity:.6}details{border-top:1px solid #e4e7e4;margin-top:22px;padding-top:16px}summary{color:#465955;font-size:14px}summary:after{content:'+'}details[open] summary:after{content:'−'}summary::-webkit-details-marker{display:none}#schema{font:12px/1.6 ui-monospace,monospace;min-height:210px}.output{background:#182728;color:#f7faf5;border-color:#182728}.output button{color:#bcd1c9;background:none;border-color:#47615d}.output button:disabled{opacity:.5}.output small{color:#a5bcb3}pre{font:14px/1.7 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;padding:20px 0;margin:0;color:#b7f1cb;min-height:155px}#state{color:#fae1a7;margin-top:20px}#candidates{border-top:1px solid #3c504e;padding-top:16px}.track{background:#354c49;border-radius:9px;margin:6px 0 12px;height:5px}.bar{background:#80d4ad;border-radius:9px;height:100%}aside{padding:22px 0 34px;color:#626e6b}a{color:inherit}#foot{margin-top:12px;color:#627574;font-size:12px}@media(max-width:760px){section{grid-template-columns:1fr}article{padding:18px}h1{margin-top:30px}nav span{font-size:10px}.row{flex-wrap:wrap}}
+</style>
+<header><nav><strong><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#19755c" d="M1 9 20 17 35 3 26 22 39 18 27 28 12 37 16 24Z"/><path fill="#ef9361" d="M23 14 11 2 18 17Z"/></svg>Turna</strong><span>● Yerel çalışma alanı</span></nav></header>
+<main>
+<h1>Komuttan araç çağrısına</h1>
+<p>Türkçe bir komut yaz ve Bilge’nin seçtiği aracı, parametreleri ve aday puanlarını incele.</p>
+<section>
+<article>
+<div class="row"><label for="query">Komut</label><select id="mode" aria-label="Araç kataloğu"><option value="builtin">Yerleşik araçlar</option><option value="custom">Özel şema</option></select></div>
+<textarea id="query" maxlength="1500" spellcheck="false">Ankara'da hava nasıl?</textarea>
+<div class="chips" id="examples"></div>
+<button id="run">Çağrı öner <span>↗</span></button>
+<div id="foot">⌘ / Ctrl + Enter · İlk istekte modelin yüklenmesi zaman alabilir.</div>
+<details id="editor"><summary>Araç şeması · JSON</summary><textarea id="schema" aria-label="JSON araç şeması" spellcheck="false"></textarea></details>
+</article>
+<article class="output">
+<div class="row"><b>Çağrı önerisi</b><button id="copy" disabled>Kopyala</button></div>
+<div id="state" class="mono" aria-live="polite">Komut bekleniyor</div>
+<pre id="out">// Henüz bir öneri yok.</pre>
+<div id="candidates"><small>Aday puanları burada görünecek.</small></div>
+</article>
+</section>
+<aside>Turna araçları çalıştırmaz. Puanlar kesinlik garantisi vermez. · <a href="https://bilge.gov.tr/license">Bilge ile geliştirilmiştir</a></aside>
+</main>
+<script>
+const el=id=>document.getElementById(id),query=el('query'),mode=el('mode'),schema=el('schema'),run=el('run'),copy=el('copy'),state=el('state'),out=el('out'),cand=el('candidates')
+const samples={builtin:[['Hava',"Ankara'da hava nasıl?"],['Alarm','Saat 07:30 için alarm kur'],['İstatistik','10 20 30 ortalamasını bul'],['Eksik bilgi','Alarm kur'],['İki çağrı',"İzmir için hava durumu; 25 * 4 hesapla"]],custom:[['Rezervasyon','Masa rezervasyonu yap, restoran "Lale", misafir sayısı 5'],['Eksik bilgi','Masa rezervasyonu yap, restoran "Barış"']]}
+schema.value=JSON.stringify([{name:'reserve_table',description:'Restoranda masa rezervasyonu yap.',parameters:{type:'object',properties:{x:{type:'string',description:'restoran'},y:{type:'integer',description:'misafir sayısı'}},required:['x','y']}}],null,2)
+function setup(){const arr=samples[mode.value];query.value=arr[0][1];el('editor').hidden=mode.value==='builtin';el('examples').replaceChildren(...arr.map(([label,value])=>{let b=document.createElement('button');b.textContent=label;b.onclick=()=>{query.value=value;query.focus()};return b}))}
+mode.onchange=setup;setup()
+function item(tag,text,cls){let n=document.createElement(tag);n.className=cls;n.textContent=text;return n}
+function show(data){
+const rows=data.results,labels={no_call:'Araç seçilmedi',call:'Çağrı hazır',clarify:'Bilgi gerekli'}
+state.textContent=rows.map(x=>labels[x.status]).join(' · ')+' / '+data.elapsed_ms+' ms'
+const values=rows.map(x=>x.call||{status:x.status,reason:x.reason,missing:x.missing})
+out.textContent=JSON.stringify(values.length===1?values[0]:values,null,2);copy.disabled=false
+cand.replaceChildren()
+rows.forEach((r,i)=>{if(!r.candidates.length)return
+cand.append(item('small',(rows.length>1?(i+1)+'. ':'')+(mode.value==='builtin'?'Araç puanları':'Kosinüs benzerliği'),''))
+for(const {name,score} of r.candidates){let row=item('div',name,'row mono'),track=item('div','','track'),bar=item('div','','bar');row.append(item('span',score.toFixed(3),''));bar.style.width=Math.max(0,Math.min(100,score*100))+'%';track.append(bar);cand.append(row,track)}})
+}
+run.onclick=async()=>{if(run.disabled)return
+run.disabled=true;copy.disabled=true;copy.textContent='Kopyala';mode.disabled=true;out.textContent='';cand.replaceChildren();state.textContent='Bilge komutu değerlendiriyor…'
+try{let body={query:query.value};if(mode.value==='custom')body.tools=JSON.parse(schema.value)
+let res=await fetch('/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+let data=await res.json();if(!res.ok)throw Error(data.error.message);show(data)}
+catch(e){state.textContent='İstek tamamlanamadı';out.textContent=e.message}
+finally{run.disabled=false;mode.disabled=false}}
+copy.onclick=async()=>{try{await navigator.clipboard.writeText(out.textContent);copy.textContent='Kopyalandı'}catch{copy.textContent='Metni seçerek kopyala'}}
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter')run.click()})
+</script>
+</html>

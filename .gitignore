@@ -7,3 +7,4 @@ dist/
 *.pt
 .env
 .DS_Store
+report-*.jsonl

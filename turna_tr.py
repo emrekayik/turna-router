@@ -98,3 +98,84 @@ def alias_value(text, spec):
             pattern = rf'["“]([^"”]+)["”]\s+{label}(?!\w)'
             candidates.extend(re.findall(pattern,text,re.I))
     return candidates[0] if len(candidates)==1 else None
+
+
+# General unit vocabulary for numeric fields. Only bind a number next to a unit.
+UNIT_GROUPS = (
+    ({"bellek","ram","sistem belleği"},r"(?:gb\s+)?ram"),
+    ({"depolama","disk","disk kapasitesi"},r"(?:gb\s+)?(?:ssd|disk|depolama)"),
+    ({"misafir sayısı","katılımcı sayısı","kişi sayısı","yolcu sayısı","kontenjan"},r"kişi"),
+    ({"süre","dakika","süre dakika"},r"(?:dk|dakika)"),
+    ({"ağırlık","kilogram","kilo"},r"(?:kilo|kg|kilogram)"),
+    ({"mesafe","kilometre"},r"(?:km|kilometre)"),
+    ({"ücret","fiyat","tutar","bütçe"},r"(?:tl|lira)"),
+)
+
+
+def unit_value(q,label):
+    for labels,pattern in UNIT_GROUPS:
+        if lower(label) in labels:
+            hits=re.findall(rf"(?<![\w.,-])({NUMBER})\s*{pattern}(?:lik|lık|luk|lük|li|lı|lu|lü|ya|ye)?(?!\w)",lower(q))
+            if hits:
+                return number(hits[0]) if len(hits)==1 else None
+    return None
+
+
+def quoted_modifier(q,label):
+    """Accept a quoted value immediately before a Turkish inflection of its label."""
+    root=lower(label.strip())
+    if len(root)<3:
+        return None
+    softened=root[:-1]+{"p":"b","ç":"c","t":"d","k":"ğ"}.get(root[-1],root[-1])
+    roots="|".join(re.escape(r) for r in sorted({root,softened}))
+    suffix=r"(?:lar|ler)?(?:[sy]?[ıiuü]|[ıiuü]n|l[ıiuü])?(?:n?[dt][ae]n?|n?[ıiuü]|n?[ıiuü]n|[ny]?[ae])?"
+    tokens=re.findall(r'["“]([^"”]+)["”]\s+([^\W\d_]+)',q)
+    hits=[v for v,word in tokens if re.fullmatch(rf"(?:{roots}){suffix}",lower(word))]
+    return hits[0] if len(hits)==1 else None
+
+
+def contextual_number(q,label):
+    """Normalize bounded quantities and ordinal expressions with named units."""
+    text=lower(q)
+    key=lower(label)
+    if key in {"üst sınır","en çok fiyat","maksimum fiyat","bütçe"}:
+        matches=re.findall(rf"\b(?:en fazla|en çok|azami|maksimum)\s+({NUMBER})(?!\w)",text)
+    elif key in {"alt sınır","en az fiyat","minimum fiyat"}:
+        matches=re.findall(rf"\b(?:en az|asgari|minimum)\s+({NUMBER})(?!\w)",text)
+    elif key.endswith(" numarası"):
+        noun=key.removesuffix(" numarası")
+        stem=noun[:-1]+"ğ" if noun.endswith("k") else noun
+        matches=re.findall(rf"(?<![\w.,-])({NUMBER})(?:\.|\s+numaralı|\s+nolu)\s+(?:{re.escape(noun)}|{re.escape(stem)})\w*\b",text)
+    else:
+        return None
+    return number(matches[0]) if len(matches)==1 else None
+
+
+def named_modifier(q,label):
+    """Look for a proper name adjacent to an inflected field or a source suffix."""
+    key=lower(label)
+    # Restrict bare nouns to roles with an unambiguous compound. A capital at
+    # sentence start alone does not establish that a word is a proper name.
+    if key not in {"restoran","istasyon","otel","dergi","grup","konu","kalkış noktası"}:
+        return None
+    if re.search(r'(?<!\w)'+re.escape(key)+r'\s*(?:[:=]|["“])',lower(q)):
+        return None
+    exclusions={"bir","bu","şu","her","için","ve","bugün","yarın","ara","bul","bana",
+                "lütfen","birkaç","en","sadece","kişilik","yeni","hangi","güzel","son","kaç"}
+    suffix=r"(?:lar|ler)?(?:[sy]?[ıiuü]|[ıiuü]n|l[ıiuü])?(?:n?[dt][ae]n?|n?[ıiuü]|n?[ıiuü]n|[ny]?[ae])?"
+    heads=[] if key=="konu" else [key]
+    if key=="grup":
+        heads.append("konser")
+    if key=="konu":
+        heads.append("kurs")
+    candidates=[]
+    for m in re.finditer(r"(?=\b([^\W\d_]+)\s+([^\W\d_]+)\b)",q):
+        word,head=m.groups()
+        if lower(word) in exclusions or (not word[0].isupper() and key!="konu"):
+            continue
+        if any(re.fullmatch(re.escape(h)+suffix,lower(head)) for h in heads):
+            candidates.append(word)
+    if not candidates and key in {"istasyon","restoran","otel","kalkış noktası"}:
+        candidates=[s for s in re.findall(r"\b([^\W\d_]+)['’](?:dan|den|tan|ten)\b",q,re.I)
+                    if s[0].isupper() and lower(s) not in exclusions]
+    return candidates[0] if len(candidates)==1 else None

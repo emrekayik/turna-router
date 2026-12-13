@@ -1,0 +1,107 @@
+[
+  {
+    "name": "hike",
+    "description": "Yürüyüş parkurlarını mesafeye göre ara",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "string",
+          "description": "parkur"
+        },
+        "y": {
+          "type": "integer",
+          "description": "mesafe"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ]
+    }
+  },
+  {
+    "name": "workshop",
+    "description": "Atölye etkinliği bul, eğitmen ve süre bilgisiyle filtrele",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "string",
+          "description": "eğitmen"
+        },
+        "y": {
+          "type": "integer",
+          "description": "süre"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ]
+    }
+  },
+  {
+    "name": "hotel",
+    "description": "Otel rezervasyonu ve oda araması yap",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "string",
+          "description": "otel"
+        },
+        "y": {
+          "type": "integer",
+          "description": "kişi sayısı"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ]
+    }
+  },
+  {
+    "name": "freight",
+    "description": "Nakliye ve yük taşıma ücreti hesapla",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "string",
+          "description": "yük"
+        },
+        "y": {
+          "type": "integer",
+          "description": "ağırlık"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ]
+    }
+  },
+  {
+    "name": "museum",
+    "description": "Müze giriş bileti satın alma seçeneklerini göster",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "string",
+          "description": "müze"
+        },
+        "y": {
+          "type": "integer",
+          "description": "ücret"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ]
+    }
+  }
+]

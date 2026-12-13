@@ -37,9 +37,9 @@ TOOLS = [
 
 
 class Bilge:
-    def __init__(self, documents):
+    def __init__(self, documents, shared=None):
         from sentence_transformers import SentenceTransformer
-        self.model = SentenceTransformer(
+        self.model = shared if shared is not None else SentenceTransformer(
             os.getenv("TURNA_MODEL", MODEL), revision=os.getenv("TURNA_REVISION", "fe3d333f21dca7dc28d62bffc9d9a8660f2efd16"),
             trust_remote_code=True, model_kwargs={"dtype":"auto"})
         self.docs = self.model.encode_document(documents, normalize_embeddings=True, convert_to_tensor=True, show_progress_bar=False)
@@ -58,7 +58,7 @@ class Bilge:
 
 
 class Router:
-    def __init__(self, tools=None, k=3, threshold=None):
+    def __init__(self, tools=None, k=3, threshold=None, *, shared=None):
         self.builtin = tools is None
         catalog = TOOLS if tools is None else tools
         self.tools = {}
@@ -82,10 +82,10 @@ class Router:
         if self.builtin:
             from turna_slots import Encoder, Heads
             self.heads = Heads()
-            self.encoder = Encoder()
+            self.encoder = Encoder(shared=shared)
         else:
             docs = [f"{t['description']} {n} {' '.join(t['parameters']['properties'])}" for n,t in self.tools.items()]
-            self.encoder = Bilge(docs)
+            self.encoder = Bilge(docs, shared=shared)
 
     def route(self, query, *, today=None):
         q = query.strip()
@@ -157,6 +157,9 @@ class Router:
 
 
 def main():
+    if sys.argv[1:2] in (["serve"],["playground"],["mcp"]):
+        from turna_server import launch
+        return launch(sys.argv[1:])
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("query", nargs="?")
     p.add_argument("--tools", type=Path)
