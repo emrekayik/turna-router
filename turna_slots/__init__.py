@@ -14,7 +14,11 @@ ROOT = Path(__file__).parent
 
 
 class Encoder:
-    def __init__(self):
+    def __init__(self, *, shared=None):
+        if shared is not None:
+            self.tokenizer = shared.tokenizer
+            self.model = shared[0].auto_model
+            return
         path = os.getenv("TURNA_MODEL", MODEL)
         device = "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu"
         self.tokenizer = AutoTokenizer.from_pretrained(path, revision=REV, use_fast=True)

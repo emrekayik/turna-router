@@ -37,12 +37,20 @@ TOOLS = [
 
 
 class Bilge:
-    def __init__(self, documents):
+    def __init__(self, documents, shared=None):
         from sentence_transformers import SentenceTransformer
-        self.model = SentenceTransformer(
+        self.model = shared if shared is not None else SentenceTransformer(
             os.getenv("TURNA_MODEL", MODEL), revision=os.getenv("TURNA_REVISION", "fe3d333f21dca7dc28d62bffc9d9a8660f2efd16"),
             trust_remote_code=True, model_kwargs={"dtype":"auto"})
         self.docs = self.model.encode_document(documents, normalize_embeddings=True, convert_to_tensor=True, show_progress_bar=False)
+
+    def extract(self, query, properties):
+        from turna_slots import Encoder
+        from turna_slots.schema import Probe, read_fields
+        if not hasattr(self,"probe"):
+            self.probe = Probe()
+            self.tokens = Encoder(shared=self.model)
+        return read_fields(self.tokens,self.probe,query,properties)
 
     def scores(self, query):
         vector = self.model.encode_query([query], normalize_embeddings=True, convert_to_tensor=True, show_progress_bar=False)[0]
@@ -50,7 +58,7 @@ class Bilge:
 
 
 class Router:
-    def __init__(self, tools=None, k=3, threshold=None):
+    def __init__(self, tools=None, k=3, threshold=None, *, shared=None):
         self.builtin = tools is None
         catalog = TOOLS if tools is None else tools
         self.tools = {}
@@ -74,10 +82,10 @@ class Router:
         if self.builtin:
             from turna_slots import Encoder, Heads
             self.heads = Heads()
-            self.encoder = Encoder()
+            self.encoder = Encoder(shared=shared)
         else:
             docs = [f"{t['description']} {n} {' '.join(t['parameters']['properties'])}" for n,t in self.tools.items()]
-            self.encoder = Bilge(docs)
+            self.encoder = Bilge(docs, shared=shared)
 
     def route(self, query, *, today=None):
         q = query.strip()
@@ -103,12 +111,21 @@ class Router:
         out["candidates"] = [dict(name=n, score=round(s, 4)) for n,s in ranked[:self.k]]
         name, score = ranked[0]
         parsed = None
+        spec = self.tools[name]["parameters"]
+        if not self.builtin and "::" not in q:
+            parsed = infer(q,spec,today)
+            unknown = {k:v for k,v in spec["properties"].items()
+                       if k not in parsed and v.get("description")}
+            if unknown and score >= (0.40 if self.adaptive else self.threshold):
+                out["extractor"] = "bilge-schema"
+                try:
+                    parsed.update(self.encoder.extract(q, unknown))
+                except ValueError as e:
+                    return dict(out,status="clarify",reason=str(e))
         if score < self.threshold:
             # A well-separated match with two grounded fields can support a weaker score.
             if not self.adaptive or score < 0.40 or "::" in q or (len(ranked)>1 and score-ranked[1][1] < 0.10):
                 return out
-            spec = self.tools[name]["parameters"]
-            parsed = infer(q, spec, today)
             if len(parsed) < 2 or not self.validators[name].is_valid(parsed):
                 return out
         out["status"] = "clarify"
@@ -118,14 +135,19 @@ class Router:
             return dict(out, reason="Tek işlem belirtin")
         if self.builtin:
             args = arguments(q,tags,self.tools[name]["parameters"]["properties"])
+            if name == "set_alarm":
+                from turna_tr import clock_time
+                at = clock_time(q)
+                if at:
+                    args["time"] = at
         elif "::" in q:
             try:
                 args = json.loads(q.split("::",1)[1])
             except ValueError:
                 return dict(out, tool=name, reason="Geçersiz JSON")
         else:
-            out["extractor"] = "turkish-patterns"
-            args = parsed or infer(q, self.tools[name]["parameters"], today)
+            out.setdefault("extractor","turkish-patterns")
+            args = parsed
         schema = self.tools[name]["parameters"]
         if not isinstance(args,dict) or set(args)-set(schema["properties"]) or not self.validators[name].is_valid(args):
             return dict(out, reason="Eksik veya geçersiz parametre", tool=name,
@@ -135,6 +157,9 @@ class Router:
 
 
 def main():
+    if sys.argv[1:2] in (["serve"],["playground"],["mcp"]):
+        from turna_server import launch
+        return launch(sys.argv[1:])
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("query", nargs="?")
     p.add_argument("--tools", type=Path)

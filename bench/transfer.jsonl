@@ -1,0 +1,20 @@
+{"query":"İkimiz için akşama Doruk restoranında 2 kişilik masa rezervasyonu yapar mısın?","status":"call","name":"reserve_table","arguments":{"arg_a":"Doruk","arg_b":2}}
+{"query":"Masa ayırt, Begonya'dan beş kişilik yer bak.","status":"call","name":"reserve_table","arguments":{"arg_a":"Begonya","arg_b":5}}
+{"query":"Bir laptop lazım, 16 GB RAM, 512 GB SSD olsun.","status":"call","name":"filter_laptops","arguments":{"arg_a":16,"arg_b":512}}
+{"query":"Dizüstü bilgisayarları filtrele, depolama 2048, bellek 64 olsun.","status":"call","name":"filter_laptops","arguments":{"arg_a":64,"arg_b":2048}}
+{"query":"Tren biletimi Gebze'den al, 45 numaralı koltuğu istiyorum.","status":"call","name":"train_ticket","arguments":{"arg_a":"Gebze","arg_b":45}}
+{"query":"Eskişehir istasyonundan 8. koltuk için tren bileti bak.","status":"call","name":"train_ticket","arguments":{"arg_a":"Eskişehir","arg_b":8}}
+{"query":"Bir konser bileti bak, Pusula grubuna en fazla bin iki yüz lira ayırabilirim.","status":"call","name":"concert_search","arguments":{"arg_a":"Pusula","arg_b":1200}}
+{"query":"Biletleri filtrele, Yankı konserine gitmek için bütçem 750 TL.","status":"call","name":"concert_search","arguments":{"arg_a":"Yankı","arg_b":750}}
+{"query":"Eski dergi arşivinden Bilim dergisinin 22. sayısını bul.","status":"call","name":"archive_scan","arguments":{"arg_a":"Bilim","arg_b":22}}
+{"query":"Dergi arşivinde Yeşil dergisi için sayı numarası 38 olacak.","status":"call","name":"archive_scan","arguments":{"arg_a":"Yeşil","arg_b":38}}
+{"query":"On iki kişilik resim kursu arıyorum.","status":"call","name":"course_search","arguments":{"arg_a":"resim","arg_b":12}}
+{"query":"Kurs kayıtlarında fotoğrafçılık kursunu ara, kontenjan 18.","status":"call","name":"course_search","arguments":{"arg_a":"fotoğrafçılık","arg_b":18}}
+{"query":"Yarın beş kişilik masa rezervasyonu yap.","status":"clarify","name":"reserve_table"}
+{"query":"Tren bileti için koltuk numarası 18 olsun.","status":"clarify","name":"train_ticket"}
+{"query":"Dergi arşivinden 8. sayıyı çıkarır mısın?","status":"clarify","name":"archive_scan"}
+{"query":"Kurs kayıtlarında sadece kontenjan 16 olsun.","status":"clarify","name":"course_search"}
+{"query":"Kedime isim bulabilir misin?","status":"no_call"}
+{"query":"Bugün çok yoruldum.","status":"no_call"}
+{"query":"Yemek tarifi yaz.","status":"no_call"}
+{"query":"Bilgisayarı kapatmayı unutma.","status":"no_call"}

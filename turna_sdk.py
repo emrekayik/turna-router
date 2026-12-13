@@ -8,6 +8,7 @@ from types import UnionType
 from typing import Annotated, Literal, Union, get_args, get_origin, get_type_hints
 from zoneinfo import ZoneInfo
 
+from turna_tr import alias_value, clock_time, number, NUMBER, lower
 from jsonschema import Draft202012Validator as Schema
 
 _TYPES = {str: "string", bool: "boolean", int: "integer", float: "number", type(None): "null"}
@@ -20,6 +21,11 @@ def field_schema(hint):
         for meta in args[1:]:
             if isinstance(meta, str):
                 spec["description"] = meta
+            elif isinstance(meta, dict) and "aliases" in meta:
+                aliases = meta["aliases"]
+                if not isinstance(aliases,list) or not all(isinstance(a,str) and a.strip() for a in aliases):
+                    raise TypeError("aliases bir metin listesi olmalı")
+                spec["x-turna-aliases"] = list(aliases)
         return spec
     if origin is Literal and args and all(type(x) in _TYPES for x in args):
         return {"enum": list(args)}
@@ -80,6 +86,41 @@ class Agent:
     def schemas(self):
         return deepcopy(list(self._catalog.values()))
 
+    @classmethod
+    def from_mcp(cls, listing, **options):
+        """Import a tools/list result. No connection or invocation is performed."""
+        agent = cls(**options)
+        for item in listing.get("result",listing)["tools"]:
+            key = item["name"]
+            if key in agent._catalog or not re.fullmatch(r"[\w.-]+",key):
+                raise ValueError(f"Geçersiz veya tekrarlanan araç: {key}")
+            schema = deepcopy(item["inputSchema"])
+            Schema.check_schema(schema)
+            if schema.get("type")!="object":
+                raise ValueError("MCP inputSchema bir nesne olmalı")
+            schema.setdefault("properties",{})
+            agent._catalog[key] = dict(name=key,description=item.get("description") or key,
+                                       parameters=schema)
+        return agent
+
+    def predict_many(self, queries, *, today=None):
+        """Independent proposals in order, without triggering side effects."""
+        from turna_tr import split_commands
+        if isinstance(queries,str):
+            queries = split_commands(queries)
+        return [self.predict(q,today=today) for q in queries]
+
+    def tool_calls(self, queries, *, today=None):
+        """Format complete plans as Chat Completions tool_calls. Fail closed."""
+        from uuid import uuid4
+        plan = self.predict_many(queries,today=today)
+        if not plan or any(r["status"]!="call" for r in plan):
+            raise ValueError("Her komut için doğrulanmış bir çağrı gerekli")
+        return [dict(id="call_"+uuid4().hex, type="function",
+                     function=dict(name=r["call"]["name"],
+                                   arguments=json.dumps(r["call"]["arguments"],ensure_ascii=False,allow_nan=False)))
+                for r in plan]
+
     def predict(self, query, *, today=None):
         from turna import Router
         if not self._catalog:
@@ -126,6 +167,10 @@ def infer(q, schema, today=None):
         "city": r"\b([^\W\d_]+)(?:['’](?:da|de|ta|te)|\s+için)\b",
     }
     for key, spec in props.items():
+        explicit = alias_value(q,spec)
+        if explicit is not None:
+            values[key] = explicit
+            continue
         role = next((r for r, names in roles.items() if key in names), None)
         if role in ("origin", "destination", "city", "recipient"):
             hits = re.findall(places["destination" if role=="recipient" else role], text, re.I)
@@ -136,14 +181,14 @@ def infer(q, schema, today=None):
             if day:
                 values[key] = day
         elif role == "time":
-            hits = re.findall(r"\b(?:[01]\d|2[0-3]):[0-5]\d\b", text)
-            if len(hits)==1:
-                values[key] = hits[0]
+            time = clock_time(text)
+            if time:
+                values[key] = time
         elif role in ("days", "count"):
             unit = "gün(?:lük)?" if role == "days" else "adet|kişi(?:lik)?|tane"
-            hits = re.findall(rf"(?<![-.,\d])(\d+)\s*(?:{unit})\b", text, re.I)
-            if len(hits)==1:
-                values[key] = int(hits[0])
+            hits = re.findall(rf"(?<![-.,\w])({NUMBER})\s*(?:{unit})\b", lower(text))
+            if len(hits)==1 and number(hits[0]) is not None:
+                values[key] = number(hits[0])
         elif role == "message" and len(quoted)==1:
             values[key] = quoted[0]
         elif "enum" in spec:

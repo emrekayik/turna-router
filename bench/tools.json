@@ -1,0 +1,134 @@
+[
+  {
+    "name": "reserve_table",
+    "description": "Restoranda masa rezervasyonu yap",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "arg_a": {
+          "type": "string",
+          "description": "restoran"
+        },
+        "arg_b": {
+          "type": "integer",
+          "description": "misafir sayısı"
+        }
+      },
+      "required": [
+        "arg_a",
+        "arg_b"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "filter_laptops",
+    "description": "Dizüstü bilgisayarları bellek ve depolama kapasitesine göre filtrele",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "arg_a": {
+          "type": "integer",
+          "description": "bellek"
+        },
+        "arg_b": {
+          "type": "integer",
+          "description": "depolama"
+        }
+      },
+      "required": [
+        "arg_a",
+        "arg_b"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "train_ticket",
+    "description": "Tren bileti ara ve koltuk seç",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "arg_a": {
+          "type": "string",
+          "description": "istasyon"
+        },
+        "arg_b": {
+          "type": "integer",
+          "description": "koltuk numarası"
+        }
+      },
+      "required": [
+        "arg_a",
+        "arg_b"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "concert_search",
+    "description": "Konser bileti bul ve bilet fiyatını filtrele",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "arg_a": {
+          "type": "string",
+          "description": "grup"
+        },
+        "arg_b": {
+          "type": "integer",
+          "description": "üst sınır"
+        }
+      },
+      "required": [
+        "arg_a",
+        "arg_b"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "archive_scan",
+    "description": "Dergi arşivinde sayı ve yayın ara",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "arg_a": {
+          "type": "string",
+          "description": "dergi"
+        },
+        "arg_b": {
+          "type": "integer",
+          "description": "sayı numarası"
+        }
+      },
+      "required": [
+        "arg_a",
+        "arg_b"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "course_search",
+    "description": "Kurs kayıtlarını konuya ve kontenjana göre ara",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "arg_a": {
+          "type": "string",
+          "description": "konu"
+        },
+        "arg_b": {
+          "type": "integer",
+          "description": "kontenjan"
+        }
+      },
+      "required": [
+        "arg_a",
+        "arg_b"
+      ],
+      "additionalProperties": false
+    }
+  }
+]
