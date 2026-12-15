@@ -7,3 +7,4 @@ include calibrate.py test_calibration.py turna_slots/calibration.json
 include field_challenge.py
 include demo_plan.py
 include select_schema.py
+include turna_dialog.py test_dialog.py demo_dialog.py

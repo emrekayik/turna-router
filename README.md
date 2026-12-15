@@ -1,4 +1,4 @@
-# Turna 0.4.0.dev4 · Bilge ile Türkçe araç çağrıları
+# Turna 0.5.0.dev1 · Bilge ile Türkçe araç çağrıları
 
 [Bilge ile geliştirilmiştir](https://bilge.gov.tr/license) · [Kaynak kodu](https://github.com/emrekayik/turna-router) · [Model kartı](https://huggingface.co/emrekayik/turna-router)
 
@@ -12,9 +12,29 @@ Turna, Türkçe bir komuttan tek bir JSON çağrısı önerir. Yerleşik araçla
 python -m pip install 'turna-router[server]==0.4.0.dev2'
 ```
 
-Bu klasör 0.4.0.dev4 geliştirme sürümüdür. Şema katmanı için 10.000 sentetik alan–komut çiftiyle yeni bir aday eğitildi. [Eğitim verileri ve karşılaştırma](TRAINING.md) ayrı testin sonuçlarını ve sınırlamalarını açıklar.
+Bu klasör 0.5.0.dev1 geliştirme sürümüdür. Şema katmanı için 10.000 sentetik alan–komut çiftiyle yeni bir aday eğitildi. [Eğitim verileri ve karşılaştırma](TRAINING.md) ayrı testin sonuçlarını ve sınırlamalarını açıklar.
 
 Varsayılan şema katmanı dev3 ile aynıdır. 10.000 çiftle eğitilen adayı kullanmak için uygulamayı başlatırken `TURNA_SCHEMA=10k` ayarlayın. Bu seçenek açıklamalı özel alanları etkiler. Örneğin kaynak dizininde `TURNA_SCHEMA=10k python demo_schema.py` çalıştırabilirsiniz. Model yüklenince seçim sabit kalır.
+
+## Konuşma modu
+
+`python demo_dialog.py` üç turda bir uçuş arama önerisi hazırlar. Kullanıcı başına ayrı bir oturum açın.
+
+```python
+from demo_dialog import agent
+
+session = agent.session()
+print(session.send("Uçak bileti bul")["question"])  # Nereden?
+print(session.send("İstanbul'dan İzmir'e")["question"])  # Hangi tarih?
+print(session.send("yarın")["call"])
+session.reset()
+```
+
+Yerleşik araçlar için `from turna import Router` ve `session = Router().session()` kullanın. Bilge ilk aracı seçer. Sınırlı Türkçe kalıplar kısa yanıtları çözer. Tamamlanmış öneri JSON Schema ile doğrulanır. Tarihler varsayılan olarak İstanbul saat diliminde hesaplanır. Bir alanı doğrudan tamamlamak veya düzeltmek için bekleyen oturumda `session.fill(destination="Van")` kullanın. Birden fazla sözcük içeren serbest metinleri çift tırnak içine alın.
+
+Oturum tek bir eksik öneriyi tutar. Yeni bağımsız komut önceki isteğin yerini alır. “İptal” ve “vazgeçtim” bağlamı siler. Tamamlanan çağrılar otomatik tekrarlanmaz. Yerleşik hava sorgusundan sonra “İstanbul için de bak” desteklenir. Yerleşik hava şemasında tarih alanı bulunmadığı için “Peki yarın?” bir açıklama döndürür. Tek sözcüklü yanıtlar şehir veya kişi adı olarak yorumlanabilir. Önerileri çalıştırmadan önce doğrulayın.
+
+Playground içinde **Konuşma modu** seçeneğini açın. Her turda tek komut yazın. **Yeni konuşma** ile ekran geçmişini sıfırlayın. HTTP için `POST /dialog` çağrısına `{"turns":["Alarm kur","sabah yedi buçuk"]}` gönderin. Özel şema için aynı nesneye `tools` ekleyin. Sunucu istekler arasında kullanıcı geçmişi tutmaz. Her istekte 1–8 kullanıcı mesajını yeniden işler ve sırayla `results` dizisine yazar. Son öneri dizinin son elemanıdır. Önceki önerileri yeniden çalıştırmayın. `/predict` ve `/v1/chat/completions` önceki tek istek davranışını korur.
 
 ## Yerel deneme ekranı ve HTTP API
 
@@ -69,7 +89,7 @@ MCP istemcinize aşağıdaki stdio ayarını ekleyin. Gerekirse `turna` yerine k
 
 ## Geliştirme sürümünü dene
 
-Kararlı sürüm [0.3.0](https://pypi.org/project/turna-router/0.3.0/). Bu dizindeki 0.4.0.dev4 yeni bir deneysel katman içerir. Kaynak dizininde `python -m pip install .` ile kurun. Yerel ağırlıklar için TURNA_MODEL değişkenini ayarlayın. Temel model ayrı indirilir.
+Kararlı sürüm [0.3.0](https://pypi.org/project/turna-router/0.3.0/). Bu dizindeki 0.5.0.dev1 konuşma oturumlarını destekler. Kaynak dizininde `python -m pip install .` ile kurun. Yerel ağırlıklar için TURNA_MODEL değişkenini ayarlayın. Temel model ayrı indirilir.
 
 ```python
 from typing import Annotated

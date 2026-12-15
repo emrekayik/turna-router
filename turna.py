@@ -93,7 +93,11 @@ class Router:
             docs = [f"{t['description']} {n} {' '.join(t['parameters']['properties'])}" for n,t in self.tools.items()]
             self.encoder = Bilge(docs, shared=shared)
 
-    def route(self, query, *, today=None):
+    def session(self):
+        from turna_dialog import Conversation
+        return Conversation(self)
+
+    def route(self, query, *, today=None, include_partial=False):
         q = query.strip()
         out = dict(backend="bilge", status="no_call", candidates=[])
         if not q or re.search(r"\b(?:kurma|gönderme|yazma|hesaplama|vazgeçtim|istemiyorum)\b", q, re.I):
@@ -160,6 +164,9 @@ class Router:
             args = parsed
         schema = self.tools[name]["parameters"]
         if not isinstance(args,dict) or set(args)-set(schema["properties"]) or not self.validators[name].is_valid(args):
+            if (include_partial and isinstance(args,dict) and not set(args)-schema["properties"].keys()
+                    and all(e.validator == "required" and not e.path for e in self.validators[name].iter_errors(args))):
+                out["partial"] = args
             return dict(out, reason="Eksik veya geçersiz parametre", tool=name,
                         required=schema.get("required", []),
                         missing=[k for k in schema.get("required", []) if not isinstance(args,dict) or k not in args])

@@ -133,13 +133,19 @@ class Agent:
                                    arguments=json.dumps(r["call"]["arguments"],ensure_ascii=False,allow_nan=False)))
                 for r in plan]
 
+    def session(self):
+        return self._get_router().session()
+
     def predict(self, query, *, today=None):
+        return self._get_router().route(query, today=today)
+
+    def _get_router(self):
         from turna import Router
         if not self._catalog:
             raise ValueError("Önce @agent.tool ile bir araç ekleyin")
         if self._router is None:
             self._router = Router(self.schemas(), **self._options)
-        return self._router.route(query, today=today)
+        return self._router
 
 
 def _date(text, today):

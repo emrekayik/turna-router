@@ -67,12 +67,22 @@ class Engine:
         self.cache=OrderedDict()
         self.model=None
 
+    def dialog(self,turns,tools=None):
+        if not isinstance(turns,list) or not 1 <= len(turns) <= 8:
+            raise ValueError("Konuşma 1–8 kullanıcı mesajı içermeli")
+        if any(not isinstance(q,str) or not 1 <= len(q) <= 1500 or len(split_commands(q)) != 1 for q in turns):
+            raise ValueError("Her turda 1–1500 karakterlik tek bir komut gerekli")
+        return self._predict(turns,tools,dialog=True)
+
     def predict(self,query,tools=None):
         if not isinstance(query,str) or not query.strip() or len(query)>1500:
             raise ValueError("1–1500 karakterlik bir komut gerekli")
         parts=split_commands(query)
         if not 1<=len(parts)<=8:
             raise ValueError("1–8 komut gerekli")
+        return self._predict(parts,tools)
+
+    def _predict(self,parts,tools,dialog=False):
         catalog=clean_catalog(tools) if tools is not None else None
         if catalog==TOOLS:
             catalog=None
@@ -86,7 +96,12 @@ class Engine:
                 if len(self.cache)>8:
                     self.cache.popitem(last=False)
             self.cache.move_to_end(key)
-            result=[self.cache[key].route(part) for part in parts]
+            router=self.cache[key]
+            if dialog:
+                session=router.session()
+                result=[session.send(part) for part in parts]
+            else:
+                result=[router.route(part) for part in parts]
             json.dumps(result,allow_nan=False)
             return result
 
@@ -145,7 +160,10 @@ def make_app(engine=None):
                 result=await run_in_threadpool(chat,engine,data)
             else:
                 start=time.perf_counter()
-                plan=await run_in_threadpool(engine.predict,data.get("query"),data.get("tools"))
+                if request.url.path=="/dialog":
+                    plan=await run_in_threadpool(engine.dialog,data.get("turns"),data.get("tools"))
+                else:
+                    plan=await run_in_threadpool(engine.predict,data.get("query"),data.get("tools"))
                 result={"results":plan,"elapsed_ms":round((time.perf_counter()-start)*1000)}
             return JSONResponse(result)
         except (ValueError,SchemaError,TypeError,RecursionError) as exc:
@@ -154,6 +172,7 @@ def make_app(engine=None):
             return JSONResponse({"error":{"message":"Bilge yüklenemedi veya çalıştırılamadı. Model erişimini ve belleği kontrol edin.","type":"model_error"}},status_code=503)
 
     return Starlette(routes=[Route("/",home),Route("/v1/models",models),Route("/predict",endpoint,methods=["POST"]),
+                    Route("/dialog",endpoint,methods=["POST"]),
                     Route("/v1/chat/completions",endpoint,methods=["POST"])],
                     middleware=[Middleware(TrustedHostMiddleware,allowed_hosts=["localhost","127.0.0.1","testserver"])])
 
