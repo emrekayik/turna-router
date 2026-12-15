@@ -133,6 +133,9 @@ class Agent:
                                    arguments=json.dumps(r["call"]["arguments"],ensure_ascii=False,allow_nan=False)))
                 for r in plan]
 
+    def autoplan(self, query, *, today=None, outputs=None):
+        return self._get_router().autoplan(query, today=today, outputs=outputs)
+
     def session(self):
         return self._get_router().session()
 

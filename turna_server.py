@@ -82,7 +82,12 @@ class Engine:
             raise ValueError("1–8 komut gerekli")
         return self._predict(parts,tools)
 
-    def _predict(self,parts,tools,dialog=False):
+    def plan(self,query,results=None):
+        from turna_flow import split_steps
+        split_steps(query)
+        return self._predict([query],None,planning=True,results=results)
+
+    def _predict(self,parts,tools,dialog=False,planning=False,results=None):
         catalog=clean_catalog(tools) if tools is not None else None
         if catalog==TOOLS:
             catalog=None
@@ -97,6 +102,8 @@ class Engine:
                     self.cache.popitem(last=False)
             self.cache.move_to_end(key)
             router=self.cache[key]
+            if planning:
+                return router.autoplan(parts[0]).describe(results)
             if dialog:
                 session=router.session()
                 result=[session.send(part) for part in parts]
@@ -160,7 +167,11 @@ def make_app(engine=None):
                 result=await run_in_threadpool(chat,engine,data)
             else:
                 start=time.perf_counter()
-                if request.url.path=="/dialog":
+                if request.url.path=="/plan":
+                    if set(data)-{"query","results"}:
+                        raise ValueError("Planlama için query ve isteğe bağlı results kullanın")
+                    plan=await run_in_threadpool(engine.plan,data.get("query"),data.get("results"))
+                elif request.url.path=="/dialog":
                     plan=await run_in_threadpool(engine.dialog,data.get("turns"),data.get("tools"))
                 else:
                     plan=await run_in_threadpool(engine.predict,data.get("query"),data.get("tools"))
@@ -172,6 +183,7 @@ def make_app(engine=None):
             return JSONResponse({"error":{"message":"Bilge yüklenemedi veya çalıştırılamadı. Model erişimini ve belleği kontrol edin.","type":"model_error"}},status_code=503)
 
     return Starlette(routes=[Route("/",home),Route("/v1/models",models),Route("/predict",endpoint,methods=["POST"]),
+                    Route("/plan",endpoint,methods=["POST"]),
                     Route("/dialog",endpoint,methods=["POST"]),
                     Route("/v1/chat/completions",endpoint,methods=["POST"])],
                     middleware=[Middleware(TrustedHostMiddleware,allowed_hosts=["localhost","127.0.0.1","testserver"])])

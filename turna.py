@@ -93,6 +93,10 @@ class Router:
             docs = [f"{t['description']} {n} {' '.join(t['parameters']['properties'])}" for n,t in self.tools.items()]
             self.encoder = Bilge(docs, shared=shared)
 
+    def autoplan(self, query, *, today=None, outputs=None):
+        from turna_flow import build_plan
+        return build_plan(self, query, today=today, outputs=outputs)
+
     def session(self):
         from turna_dialog import Conversation
         return Conversation(self)

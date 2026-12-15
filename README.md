@@ -1,20 +1,50 @@
-# Turna 0.5.0.dev1 · Bilge ile Türkçe araç çağrıları
+# Turna 0.6.0 · Bilge ile Türkçe araç çağrıları
 
 [Bilge ile geliştirilmiştir](https://bilge.gov.tr/license) · [Kaynak kodu](https://github.com/emrekayik/turna-router) · [Model kartı](https://huggingface.co/emrekayik/turna-router)
 
-Turna, Türkçe bir komuttan tek bir JSON çağrısı önerir. Yerleşik araçlar için [Bilge-embedding-1B](https://huggingface.co/BILGEM-AI/Bilge-embedding-1B) bir kez çalışır. İki küçük doğrusal sınıflandırıcı aynı gizli durumları paylaşır. Başka dil modeli veya uzak çıkarım servisi kullanılmaz.
+Turna, Türkçe komutlardan tekil çağrılar ve çok adımlı planlar üretir. Her yerleşik alt komut için [Bilge-embedding-1B](https://huggingface.co/BILGEM-AI/Bilge-embedding-1B) bir kez çalışır. İki küçük doğrusal sınıflandırıcı aynı gizli durumları paylaşır. Başka dil modeli veya uzak çıkarım servisi kullanılmaz.
 
 ## Sürümler
 
-[0.4.0.dev2 ön sürümü](https://pypi.org/project/turna-router/0.4.0.dev2/) üç platformda yayımlandı. Şu komutla kurulabilir.
+[0.6.0](https://pypi.org/project/turna-router/0.6.0/) sürümünü kurmak için aşağıdaki komutu kullanın.
 
 ```sh
-python -m pip install 'turna-router[server]==0.4.0.dev2'
+python -m pip install 'turna-router[server]==0.6.0'
 ```
 
-Bu klasör 0.5.0.dev1 geliştirme sürümüdür. Şema katmanı için 10.000 sentetik alan–komut çiftiyle yeni bir aday eğitildi. [Eğitim verileri ve karşılaştırma](TRAINING.md) ayrı testin sonuçlarını ve sınırlamalarını açıklar.
+Şema katmanı için 10.000 sentetik alan–komut çiftiyle yeni bir aday eğitildi. [Eğitim verileri ve karşılaştırma](TRAINING.md) ayrı testin sonuçlarını ve sınırlamalarını açıklar.
 
 Varsayılan şema katmanı dev3 ile aynıdır. 10.000 çiftle eğitilen adayı kullanmak için uygulamayı başlatırken `TURNA_SCHEMA=10k` ayarlayın. Bu seçenek açıklamalı özel alanları etkiler. Örneğin kaynak dizininde `TURNA_SCHEMA=10k python demo_schema.py` çalıştırabilirsiniz. Model yüklenince seçim sabit kalır.
+
+## Otomatik planlama
+
+Playground içinde **İşlem planı** seçin. Koşul örneğini çalıştırın. **Yağmur var** veya **Yağmur yok** seçtikten sonra planı tekrar oluşturun. Sonuçlar simülasyondur. Turna hava servisine bağlanmaz, bildirim göndermez ve araçları çalıştırmaz.
+
+```python
+from turna import Router
+
+router = Router()
+plan = router.autoplan(
+    "İstanbul'daki hava durumunu öğren, yağmur yağacaksa saat 08.00'e şemsiye hatırlatıcısı kur"
+)
+print(plan.describe())  # s1 hazır, s2 bekliyor
+print(plan.ready({"s1": {"rain": True}}))   # set_reminder
+print(plan.ready({"s1": {"rain": False}}))  # []
+
+stats = router.autoplan("İzmir için sıcaklıkları getir, sonra ortalamasını hesapla")
+print(stats.ready({"s1": {"temperatures": [12, 15, 18]}}))
+```
+
+- Her planda 2–8 adım desteklenir. “Sonra” ve “ardından” bir önceki adımın tamamlanmasını gerektirir. Noktalı virgül, satır sonu ve “ve ayrıca” bağımsız adımları ayırır. Metin içindeki ayraçları çift tırnak içine alın.
+- Bilge her alt komutu sınıflandırır. Türkçe kalıplar saatli hatırlatıcıları alarm niyetine dönüştürür ve sonuçtan `set_reminder(time, message)` üretir. Bu öneri yalnızca planlama modunda vardır.
+- Otomatik bağlantılar hemen önceki adıma bakar. Yerleşik `get_weather` sonucunda yağmur için mantıksal `rain`, ortalama ve medyan için sayısal `temperatures` listesi beklenir. Hatalı veya eksik yollar reddedilir. Koşul sağlanmadığında o adım ve ona bağlı adımlar atlanır.
+- Özel araçlar için `demo_plan.py` içindeki agent ile `agent.autoplan("İzmir için sıcaklıkları getir sonra ortalamasını bul", outputs={"readings": {"values": ("temperatures",)}})` kullanılabilir. `outputs` kaynak aracın sonuç yollarını tanımlar. Özel koşullar için kaynak alanı `rain` olarak tanımlayın.
+- HTTP üzerinden `POST /plan` yalnızca yerleşik planlama kataloğunu kullanır. JSON içinde `query` ve isteğe bağlı `results` gönderin. Örnek sonuç `{"s1":{"rain":false}}`. Her istekte plan yeniden oluşturulur. Gerçek uygulamalarda aynı plan nesnesini saklayın, her turda tamamlanmış tüm adımların sonuçlarını verin ve yalnızca `ready()` önerilerini kontrol ettikten sonra kullanın.
+- Genel amaçlı koşul dili yoktur. Tanınmayan ifadeler yanlış sınıflandırılabilir. Belirsiz veya eksik adımlar `ValueError` veya HTTP 400 döndürebilir. Otomatik işlem öncesi insan onayı ve uygulama tarafında yetki denetimi kullanın.
+
+### Planlama ölçümü
+
+`python bench_flow.py` ile yerel Bilge üzerinde 20/20 sentetik geliştirme örneği geçti. Altı yağmur koşulunun iki sonucu, dört liste aktarımı, dört sıralı veya bağımsız çağrı ve altı ret örneği denendi. Bu küçük küme gerçek kullanıcı başarısını ölçmez. Ayrıca `python check.py` ile 64/64 yerleşik araç örneği ve `python -m unittest` ile 50/50 test geçti.
 
 ## Konuşma modu
 
@@ -89,7 +119,7 @@ MCP istemcinize aşağıdaki stdio ayarını ekleyin. Gerekirse `turna` yerine k
 
 ## Geliştirme sürümünü dene
 
-Kararlı sürüm [0.3.0](https://pypi.org/project/turna-router/0.3.0/). Bu dizindeki 0.5.0.dev1 konuşma oturumlarını destekler. Kaynak dizininde `python -m pip install .` ile kurun. Yerel ağırlıklar için TURNA_MODEL değişkenini ayarlayın. Temel model ayrı indirilir.
+Kaynak dizininde `python -m pip install .` ile kurun. Yerel ağırlıklar için TURNA_MODEL değişkenini ayarlayın. Temel model ayrı indirilir.
 
 ```python
 from typing import Annotated

@@ -1,6 +1,6 @@
 [project]
 name = "turna-router"
-version = "0.5.0.dev1"
+version = "0.6.0"
 requires-python = ">=3.11,<3.14"
 dependencies = ["jsonschema>=4.22","transformers>=4.57.1,<5","torch>=2.5","safetensors>=0.5","sentence-transformers>=5,<6"]
 description = "Turkish tool routing and argument extraction with Bilge embeddings"
@@ -20,7 +20,7 @@ turna = "turna:main"
 requires = ["setuptools>=70"]
 build-backend = "setuptools.build_meta"
 [tool.setuptools]
-py-modules = ["turna", "turna_sdk", "turna_plan", "turna_dialog", "turna_tr", "turna_server"]
+py-modules = ["turna", "turna_sdk", "turna_plan", "turna_dialog", "turna_flow", "turna_tr", "turna_server"]
 packages = ["turna_slots"]
 [tool.setuptools.package-data]
 turna_slots = ["heads.safetensors", "schema.safetensors", "schema10k.safetensors", "playground.html", "calibration.json"]
