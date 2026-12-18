@@ -1,15 +1,38 @@
-# Turna 0.6.0 · Bilge ile Türkçe araç çağrıları
+# Turna 0.6.1 · Bilge ile Türkçe araç çağrıları
 
 [Bilge ile geliştirilmiştir](https://bilge.gov.tr/license) · [Kaynak kodu](https://github.com/emrekayik/turna-router) · [Model kartı](https://huggingface.co/emrekayik/turna-router)
 
 Turna, Türkçe komutlardan tekil çağrılar ve çok adımlı planlar üretir. Her yerleşik alt komut için [Bilge-embedding-1B](https://huggingface.co/BILGEM-AI/Bilge-embedding-1B) bir kez çalışır. İki küçük doğrusal sınıflandırıcı aynı gizli durumları paylaşır. Başka dil modeli veya uzak çıkarım servisi kullanılmaz.
 
+## Kullanıcı bilgilendirmesi
+
+Turna’da bir yapay zekâ modeliyle etkileşirsiniz. Yanıtları insan hazırlamaz. Öneriler yanlış, eksik, güncelliğini yitirmiş veya taraflı olabilir. Siyasi ve tarihî konulardaki çıktılar kesin olgu tespiti sayılmaz. Öneriler profesyonel veya uzman tavsiyesi yerine geçmez. Araçları ve parametreleri işlemden önce doğrulayın.
+
+Yalnızca işlemeye yetkili olduğunuz verileri girin. Hukuka aykırı, aldatıcı, zararlı veya ayrımcı kullanım, hak ihlali ve model korumalarını aşma yasaktır. Bilge adını veya logosunu kendi markanız olarak kullanmayın. TÜBİTAK veya TÜBİTAK BİLGEM desteği ya da onayı izlenimi vermeyin.
+
+[Bilge lisansı ve marka politikası](https://bilge.gov.tr/license) · [Türkçe kullanım şartları](https://www.bilge.gov.tr/kullanici-bilgilendirme-ve-sorumluluk-metni/) · [Turna kullanım kuralları](https://github.com/emrekayik/turna-router/blob/v0.6.1/turna_slots/ACCEPTABLE_USE.md) · [Gizlilik](https://github.com/emrekayik/turna-router/blob/v0.6.1/turna_slots/PRIVACY.md) · [Güvenlik](https://github.com/emrekayik/turna-router/blob/v0.6.1/SECURITY.md)
+
+Bilge-embedding-1B, `bilge-community-1.0` kapsamında ayrıca edinilir. Paketteki [özgün model belgeleri](https://github.com/emrekayik/turna-router/tree/v0.6.1/turna_slots/third_party/bilge) bu modele aittir. [Turna bildirimi](https://github.com/emrekayik/turna-router/blob/v0.6.1/turna_slots/NOTICE) ayrı görev katmanlarını açıklar. Turna için bu sürümle ayrı bir açık kaynak lisansı verilmemiştir.
+
+### Entegrasyonlar
+
+İlk etkileşimden önce kullanıcıya bilgilendirmeyi, kullanım kısıtlarını ve bağlantıları gösterin. Kendi uygulamanızda yetkilendirme, insan denetimi ve ihlal önleme tedbirlerini uygulayın. Turna yalnızca çağrı önerir. Şema kontrolü, işlemin hukuka uygunluğunu veya yetkiyi doğrulamaz.
+
+- `turna notice` model yüklemeden metinleri gösterir. CLI bildirimlerini stderr üzerinden iletir.
+- Python'da `from turna import usage_notice` ile `usage_notice()` çağrısını kullanın.
+- HTTP'de `GET /notice` JSON döndürür. Tahmin yanıtındaki Link başlığı bu adrese yönlendirir.
+- MCP başlangıç talimatlarında ve `turna_catalog` yanıtının `notice` alanında aynı bilgi yer alır.
+
+### 0.6.1 sürüm uyumluluğu
+
+`TURNA_REVISION` yalnızca `fe3d333f21dca7dc28d62bffc9d9a8660f2efd16` olabilir veya tanımsız bırakılabilir. `TURNA_MODEL` için resmî model kimliği veya bu sürümün yerel dizinini kullanın. Yerel dizinin 11 dosyası yüklemeden önce SHA-256 ile karşılaştırılır. İlk açılışta bu işlem ek süre alır. Dizin içindeki diğer dosyaları denetlemez. Yalnızca güvendiğiniz kaynakları kullanın. Farklı sürümle oluşturduğunuz vektörleri yeniden üretin.
+
 ## Sürümler
 
-[0.6.0](https://pypi.org/project/turna-router/0.6.0/) sürümünü kurmak için aşağıdaki komutu kullanın.
+[0.6.1](https://pypi.org/project/turna-router/0.6.1/) sürümünü kurmak için aşağıdaki komutu kullanın.
 
 ```sh
-python -m pip install 'turna-router[server]==0.6.0'
+python -m pip install 'turna-router[server]==0.6.1'
 ```
 
 Şema katmanı için 10.000 sentetik alan–komut çiftiyle yeni bir aday eğitildi. [Eğitim verileri ve karşılaştırma](TRAINING.md) ayrı testin sonuçlarını ve sınırlamalarını açıklar.
@@ -44,7 +67,7 @@ print(stats.ready({"s1": {"temperatures": [12, 15, 18]}}))
 
 ### Planlama ölçümü
 
-`python bench_flow.py` ile yerel Bilge üzerinde 20/20 sentetik geliştirme örneği geçti. Altı yağmur koşulunun iki sonucu, dört liste aktarımı, dört sıralı veya bağımsız çağrı ve altı ret örneği denendi. Bu küçük küme gerçek kullanıcı başarısını ölçmez. Ayrıca `python check.py` ile 64/64 yerleşik araç örneği ve `python -m unittest` ile 50/50 test geçti.
+`python bench_flow.py` ile yerel Bilge üzerinde 20/20 sentetik geliştirme örneği geçti. Altı yağmur koşulunun iki sonucu, dört liste aktarımı, dört sıralı veya bağımsız çağrı ve altı ret örneği denendi. Bu küçük küme gerçek kullanıcı başarısını ölçmez. Ayrıca `python check.py` ile 64/64 yerleşik araç örneği ve `python -m unittest` ile 55/55 test geçti.
 
 ## Konuşma modu
 

@@ -11,6 +11,7 @@ from typing import Any
 
 from jsonschema.exceptions import SchemaError
 from turna import Router, TOOLS
+from turna_policy import usage_notice, notice_text, DISCLOSURE, RESTRICTIONS
 from turna_tr import split_commands
 
 MODEL = "turna-router"
@@ -145,8 +146,14 @@ def make_app(engine=None):
     engine=engine or Engine()
 
     async def home(request):
-        return HTMLResponse(Path(__file__).with_name("turna_slots").joinpath("playground.html").read_text(),
+        from html import escape
+        page=Path(__file__).with_name("turna_slots").joinpath("playground.html").read_text()
+        page=page.replace("{{disclosure}}",escape(DISCLOSURE)).replace("{{restrictions}}",escape(RESTRICTIONS))
+        return HTMLResponse(page,
             headers={"Content-Security-Policy":"default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-ancestors 'none'"})
+
+    async def notice(request):
+        return JSONResponse(usage_notice())
 
     async def models(request):
         return JSONResponse({"object":"list","data":[dict(id=MODEL,object="model",created=0,owned_by="local")]})
@@ -176,13 +183,13 @@ def make_app(engine=None):
                 else:
                     plan=await run_in_threadpool(engine.predict,data.get("query"),data.get("tools"))
                 result={"results":plan,"elapsed_ms":round((time.perf_counter()-start)*1000)}
-            return JSONResponse(result)
+            return JSONResponse(result,headers={"Link": '</notice>; rel="describedby"', "Cache-Control":"no-store"})
         except (ValueError,SchemaError,TypeError,RecursionError) as exc:
             return JSONResponse({"error":{"message":str(exc)[:250],"type":"invalid_request_error"}},status_code=400)
         except (ImportError,OSError,RuntimeError):
             return JSONResponse({"error":{"message":"Bilge yüklenemedi veya çalıştırılamadı. Model erişimini ve belleği kontrol edin.","type":"model_error"}},status_code=503)
 
-    return Starlette(routes=[Route("/",home),Route("/v1/models",models),Route("/predict",endpoint,methods=["POST"]),
+    return Starlette(routes=[Route("/",home),Route("/notice",notice),Route("/v1/models",models),Route("/predict",endpoint,methods=["POST"]),
                     Route("/plan",endpoint,methods=["POST"]),
                     Route("/dialog",endpoint,methods=["POST"]),
                     Route("/v1/chat/completions",endpoint,methods=["POST"])],
@@ -191,13 +198,13 @@ def make_app(engine=None):
 
 def serve_mcp():
     from mcp.server.fastmcp import FastMCP
-    server=FastMCP("Turna")
+    server=FastMCP("Turna",instructions=notice_text(full=True))
     engine=Engine()
 
     @server.tool()
     def turna_catalog() -> dict[str, Any]:
         """List built-in Turkish tool schemas for reference."""
-        return {"tools":TOOLS}
+        return {"tools":TOOLS, "notice":usage_notice()}
 
     @server.tool()
     def turna_predict(query:str, tools:list[dict] | None=None) -> dict[str, Any]:

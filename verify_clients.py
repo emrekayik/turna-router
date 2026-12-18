@@ -14,11 +14,13 @@ async def mcp_test():
                                  env={k:v for k,v in os.environ.items() if k.startswith(("HF_","TURNA_","TOKENIZERS_"))})
     async with stdio_client(params) as (read,write):
         async with ClientSession(read,write) as client:
-            await client.initialize()
+            init=await client.initialize()
+            assert "Bilge ile geliştirilmiştir" in init.instructions
             tools=await client.list_tools()
             assert {t.name for t in tools.tools}=={"turna_catalog","turna_predict"}
             catalog=await client.call_tool("turna_catalog",{})
             assert not catalog.isError and len(catalog.structuredContent["tools"])==6
+            assert catalog.structuredContent["notice"]["model_license"]=="bilge-community-1.0"
             result=await client.call_tool("turna_predict",{"query":"Ankara'da hava nasıl?"})
             assert not result.isError, result.content
             print("MCP",result.structuredContent,flush=True)

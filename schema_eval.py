@@ -39,7 +39,8 @@ def cache(path):
             states.extend(encoder.encode(queries[i:i+8]))
         torch.save((REV,queries,states),path)
     rev, texts, states = torch.load(path,weights_only=True,map_location="cpu")
-    assert rev==REV and texts==queries
+    if rev!=REV or texts!=queries:
+        raise ValueError("Değerlendirme vektörlerini bu Bilge sürümüyle yeniden üretin")
     return states
 
 

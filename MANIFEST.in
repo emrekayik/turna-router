@@ -9,3 +9,6 @@ include demo_plan.py
 include select_schema.py
 include turna_dialog.py test_dialog.py demo_dialog.py
 include turna_flow.py bench_flow.py test_flow.py
+include SECURITY.md turna_policy.py test_policy.py turna_slots/NOTICE turna_slots/ACCEPTABLE_USE.md turna_slots/PRIVACY.md turna_slots/bilge-files.json
+recursive-include turna_slots/third_party/bilge LICENSE NOTICE TRADEMARK.md
+include verify_distribution.py

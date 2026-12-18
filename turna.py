@@ -11,7 +11,7 @@ from jsonschema import Draft202012Validator as Schema
 
 from turna_sdk import Agent, infer
 
-MODEL = "BILGEM-AI/Bilge-embedding-1B"
+from turna_policy import MODEL, REV, model_source, notice_text, usage_notice
 
 
 def tool(name, description, fields, required=None):
@@ -40,7 +40,7 @@ class Bilge:
     def __init__(self, documents, shared=None):
         from sentence_transformers import SentenceTransformer
         self.model = shared if shared is not None else SentenceTransformer(
-            os.getenv("TURNA_MODEL", MODEL), revision=os.getenv("TURNA_REVISION", "fe3d333f21dca7dc28d62bffc9d9a8660f2efd16"),
+            model_source(), revision=REV,
             trust_remote_code=True, model_kwargs={"dtype":"auto"})
         self.docs = self.model.encode_document(documents, normalize_embeddings=True, convert_to_tensor=True, show_progress_bar=False)
 
@@ -178,6 +178,9 @@ class Router:
 
 
 def main():
+    if sys.argv[1:2] == ["notice"]:
+        print(notice_text(full=True))
+        return
     if sys.argv[1:2] in (["serve"],["playground"],["mcp"]):
         from turna_server import launch
         return launch(sys.argv[1:])
@@ -188,10 +191,11 @@ def main():
     p.add_argument("-k", type=int, default=3)
     p.add_argument("--stats", action="store_true", help="Yerleşik ortalama/medyanı hesapla")
     a = p.parse_args()
+    print(notice_text(), "Ayrıntılar için turna notice çalıştırın.", sep="\n", file=sys.stderr)
     try:
         router = Router(json.loads(a.tools.read_text()) if a.tools else None,
                         a.k, a.threshold)
-    except (ImportError, OSError) as exc:
+    except (ImportError, OSError, ValueError) as exc:
         p.exit(2, f"Model yüklenemedi. Kurulumu ve Hugging Face erişimini kontrol edin. {exc}\n")
     for line in [a.query] if a.query else sys.stdin:
         result = router.route(line)

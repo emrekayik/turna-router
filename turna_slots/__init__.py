@@ -6,8 +6,7 @@ from pathlib import Path
 import torch
 from transformers import AutoModel, AutoTokenizer
 
-MODEL = "BILGEM-AI/Bilge-embedding-1B"
-REV = "fe3d333f21dca7dc28d62bffc9d9a8660f2efd16"
+from turna_policy import MODEL, REV, model_source
 SLOTS = ["O","city","time","recipient","message","expression","values","label"]
 INTENTS = ["no_call","get_weather","set_alarm","send_message","calculate","mean","median"]
 ROOT = Path(__file__).parent
@@ -19,7 +18,7 @@ class Encoder:
             self.tokenizer = shared.tokenizer
             self.model = shared[0].auto_model
             return
-        path = os.getenv("TURNA_MODEL", MODEL)
+        path = model_source()
         device = "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu"
         self.tokenizer = AutoTokenizer.from_pretrained(path, revision=REV, use_fast=True)
         self.tokenizer.padding_side = "right"

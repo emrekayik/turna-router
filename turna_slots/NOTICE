@@ -1,0 +1,20 @@
+Turna Router • bağımsız yazılım
+Bilge ile geliştirilmiştir — https://bilge.gov.tr/license
+
+Turna, TÜBİTAK BİLGEM tarafından geliştirilen BILGEM-AI/Bilge-embedding-1B
+modelini kullanır. TÜBİTAK veya TÜBİTAK BİLGEM tarafından onaylandığı,
+desteklendiği ya da sertifikalandırıldığı iddia edilmez.
+
+Temel model sürümü fe3d333f21dca7dc28d62bffc9d9a8660f2efd16
+Model lisansı bilge-community-1.0
+Kaynak https://huggingface.co/BILGEM-AI/Bilge-embedding-1B/tree/fe3d333f21dca7dc28d62bffc9d9a8660f2efd16
+
+third_party/bilge/ altında modelin LICENSE, NOTICE ve TRADEMARK.md
+dosyaları değiştirilmeden verilir. Bilge temel ağırlıklarını, tokenizer
+dosyalarını ve model kodunu kullanıcı ayrı edinir. Turna temel modelde
+değişiklik yapmamıştır. heads.safetensors, schema.safetensors ve
+schema10k.safetensors Turna için eğitilen ayrı görev katmanlarıdır.
+
+Bilge belgeleri temel modelin koşullarını açıklar. Turna'nın kendi kodu,
+görev katmanları veya veri seti için bu bildirimle ayrı bir açık kaynak
+lisansı verilmez. Geçerli üçüncü taraf hakları ve lisansları saklıdır.

@@ -24,7 +24,8 @@ def train(path):
     torch.manual_seed(11)
     torch.set_num_threads(4)
     revision, rows, vectors = torch.load(path, map_location="cpu", weights_only=True)
-    assert revision==REV and rows==examples() and len(rows)==len(vectors)
+    if revision!=REV or rows!=examples() or len(rows)!=len(vectors):
+        raise ValueError("Eğitim vektörlerini bu Bilge sürümüyle yeniden üretin")
     x, y, sx, sy = [], [], [], []
     for (q,name,fields),(v,offsets) in zip(rows,vectors):
         x.append(v.mean(0,keepdim=True))
